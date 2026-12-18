@@ -6,10 +6,12 @@ This repository ships one Windows Stream Deck plugin, AI Monitor, maintained by 
 
 Read `README.md`, `docs/data-sources.md` and the latest entry in `CHANGELOG.md`. Check `git status` and the current branch before editing. The runnable source is the `pl.local.duometer.sdPlugin/` directory. The folder and action UUIDs are stable installation identifiers. Renaming them breaks saved key assignments.
 
-- `manifest.json` declares twelve independent keypad actions. The suggested layout is six blue Codex keys and six orange Claude Code keys. All labels, documentation and comments are English.
+- `manifest.json` declares fourteen independent keypad actions. The suggested layout is seven blue Codex keys and seven orange Claude Code keys. All labels, documentation and comments are English.
 - `plugin.js` handles Stream Deck events, the localhost socket, visible-key scheduling, backoff and the task worker. Provider codes `o` and `c` mean Codex and Claude.
 - `usage.js` reads the weekly Codex quota. `meter.js` reads the monthly Claude Code Enterprise USD allowance. Keep percentages and integer cents separate.
 - `sessions.js` runs local, read-only adapters in a worker. It selects a recent active user turn or the last completed task. Keep task display independent of usage availability.
+- `codex-tokens.js` and `claude-tokens.js` aggregate calls for the selected turn. Read [token accounting](docs/token-cost.md) first. Match agents by IDs, deduplicate calls and mark known gaps. Keep counters optional and never return conversation content to the renderer.
+- `pricing.js` stores standard text rates in USD per million tokens. Verify changes against the linked official pricing pages, update the review date and test the relevant boundaries. `token-art.js` renders the token keys and both detail views.
 - `svg.js` contains primitives. `budget.js` renders both usage rows. `art.js` dispatches frames and renders model, effort and task time.
 - `scripts/` contains development tools. Generated key icons are tracked. The installer and checksum belong in release assets.
 

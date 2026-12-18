@@ -4,6 +4,8 @@ const fs = require('node:fs'),
   path = require('node:path'),
   os = require('node:os');
 const { isMainThread, parentPort } = require('node:worker_threads');
+const { ledger, ingestClaude, claudeTotals } = require('./claude-tokens');
+const { codexTotals } = require('./codex-tokens');
 const home = os.homedir();
 const expiry = 20 * 60 * 1000;
 const clean = (v) =>
@@ -14,7 +16,7 @@ const clean = (v) =>
         .replace(/\s+/g, ' ')
         .trim()
     : '';
-function best(items, now) {
+function best(items, now, tokens) {
   const valid = items
     .filter((x) => x?.start > 0 && x.start <= now + 2000)
     .map((x) => {
@@ -27,15 +29,30 @@ function best(items, now) {
             : x.end >= x.start
               ? x.end - x.start
               : null;
-      return { start: x.start, state, duration, model: clean(x.model), effort: clean(x.effort) };
+      return {
+        start: x.start,
+        state,
+        duration,
+        model: clean(x.model),
+        effort: clean(x.effort),
+        raw: x,
+      };
     });
-  return (
-    valid.sort(
-      (a, b) => Number(b.state === 'active') - Number(a.state === 'active') || b.start - a.start,
-    )[0] || null
-  );
+  const choice = valid.sort(
+    (a, b) => Number(b.state === 'active') - Number(a.state === 'active') || b.start - a.start,
+  )[0];
+  if (!choice) return null;
+  const { raw, ...value } = choice;
+  if (tokens) {
+    try {
+      value.tokens = tokens(raw);
+    } catch {
+      value.tokens = null;
+    }
+  }
+  return value;
 }
-function codex(now = Date.now(), dir = path.join(home, '.codex')) {
+function codex(now = Date.now(), dir = path.join(home, '.codex'), withTokens = false) {
   const { DatabaseSync } = require('node:sqlite');
   let db, turn;
   try {
@@ -59,6 +76,7 @@ function codex(now = Date.now(), dir = path.join(home, '.codex')) {
             r.status
           ] || 'unknown';
         return {
+          threadId: t.id,
           state,
           model: t.model,
           effort: t.reasoning_effort,
@@ -69,6 +87,7 @@ function codex(now = Date.now(), dir = path.join(home, '.codex')) {
         };
       }),
       now,
+      withTokens ? (x) => codexTotals(db, turn, dir, x.threadId) : null,
     );
   } finally {
     turn?.close();
@@ -107,6 +126,7 @@ function ingest(s, row) {
       return;
     }
     Object.assign(s, {
+      book: s.withTokens ? ledger() : null,
       pid: row.promptId,
       model: '',
       effort: row.perTurnEffort || row.effort || '',
@@ -119,6 +139,7 @@ function ingest(s, row) {
   }
   if (!s.start || when < s.start) return;
   if (row.type === 'assistant') {
+    if (s.book) ingestClaude(s.book, row);
     if (m?.model && m.model !== '<synthetic>') s.model = m.model;
     s.effort = row.perTurnEffort || row.effort || s.effort;
     s.last = when;
@@ -147,12 +168,16 @@ function ingest(s, row) {
 const cache = new Map();
 // On initial load, cap each tail at 8 MiB. On subsequent scans parse only appended complete lines.
 // Cache holds session metadata and offsets, never a copy of the conversation.
-function session(file, stat) {
+function session(file, stat, withTokens) {
   const old = cache.get(file);
+  if (old && old.withTokens !== withTokens) {
+    cache.delete(file);
+    return session(file, stat, withTokens);
+  }
   if (old && old.size === stat.size && old.mtime === stat.mtimeMs) return old;
   const append =
     old && stat.size > old.size && stat.size - old.pos < 8388608 && old.birth === stat.birthtimeMs;
-  const state = append ? { ...old } : {};
+  const state = append ? { ...old } : { file, withTokens };
   const from = append ? old.pos : Math.max(0, stat.size - 8388608);
   const buffer = Buffer.alloc(stat.size - from);
   const fd = fs.openSync(file, 'r');
@@ -175,7 +200,9 @@ function session(file, stat) {
     if (!/"type"\s*:\s*"(?:user|assistant|system)"/.test(line)) continue;
     try {
       ingest(state, JSON.parse(line));
-    } catch {}
+    } catch {
+      if (state.book) state.book.partial = true;
+    }
   }
   state.pos = from + pos;
   state.size = stat.size;
@@ -185,7 +212,11 @@ function session(file, stat) {
   cache.set(file, state);
   return state;
 }
-function claude(now = Date.now(), dir = path.join(home, '.claude', 'projects')) {
+function claude(
+  now = Date.now(),
+  dir = path.join(home, '.claude', 'projects'),
+  withTokens = false,
+) {
   const files = [];
   for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
     if (!d.isDirectory()) continue;
@@ -202,19 +233,21 @@ function claude(now = Date.now(), dir = path.join(home, '.claude', 'projects')) 
   return best(
     top.map(({ file, stat }) => {
       try {
-        return session(file, stat);
+        return session(file, stat, withTokens);
       } catch {
         return null;
       }
     }),
     now,
+    withTokens ? (x) => claudeTotals(x.book, x.file) : null,
   );
 }
 if (!isMainThread) {
-  parentPort.on('message', (providers) => {
+  parentPort.on('message', ({ providers, tokenRows }) => {
     for (const p of providers) {
       try {
-        parentPort.postMessage({ p, value: p === 'o' ? codex() : claude() });
+        const read = p === 'o' ? codex : claude;
+        parentPort.postMessage({ p, value: read(Date.now(), undefined, tokenRows.includes(p)) });
       } catch {
         parentPort.postMessage({ p, error: true });
       }

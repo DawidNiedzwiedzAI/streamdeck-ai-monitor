@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 · 2026-12-18
+
+- Added separate animated **Tokens & cost** keys for Codex and Claude Code. Both follow the turn shown by the timer and include identifiable local subagents.
+- Press a key for input, output and cache hits, followed by the full token count, model calls and agent count.
+- Added standard API cost estimates, a partial-data indicator and an unavailable-price state. See [token accounting](docs/token-cost.md) for limitations.
+- Kept all existing action identifiers. Add the new keys to free slots after updating.
+
 ## 1.1.0 · 2026-12-18
 
 First public release.

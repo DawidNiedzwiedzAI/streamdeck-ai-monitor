@@ -21,7 +21,27 @@ const c = {
   duration: 192000,
   start: start - 192000,
 };
-const w = 982,
+o.tokens = {
+  total: 1240000,
+  input: 1232000,
+  output: 8000,
+  read: 1020000,
+  write: 0,
+  usd: 1.16,
+  calls: 14,
+  agents: 2,
+};
+c.tokens = {
+  total: 358600,
+  input: 352000,
+  output: 6600,
+  read: 300000,
+  write: 12000,
+  usd: 0.354,
+  calls: 8,
+  agents: 1,
+};
+const w = 1144,
   h = 338;
 function key(x, y, svg) {
   const prefix = 'k' + x + '_' + y + '_';
@@ -42,8 +62,8 @@ function key(x, y, svg) {
 function draw(i, opts = {}) {
   const t = start + 125 * i;
   let svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="982" height="338" viewBox="0 0 982 338"><defs><clipPath id="key"><rect width="144" height="144" rx="16"/></clipPath></defs><rect width="982" height="338" rx="15" fill="#22232a"/>';
-  for (const [x, k] of ['week', 'used', 'reset', 'model', 'effort', 'time'].entries()) {
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1144" height="338" viewBox="0 0 1144 338"><defs><clipPath id="key"><rect width="144" height="144" rx="16"/></clipPath></defs><rect width="1144" height="338" rx="15" fill="#22232a"/>';
+  for (const [x, k] of ['week', 'used', 'reset', 'model', 'effort', 'time', 'tokens'].entries()) {
     svg += key(x, 0, x < 3 ? render(k, usage, t, opts) : render('o' + k, o, t, opts));
     svg += key(
       x,

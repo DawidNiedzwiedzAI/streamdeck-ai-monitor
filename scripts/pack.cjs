@@ -23,9 +23,13 @@ const files = [
   'meter.js',
   'plugin.js',
   'sessions.js',
+  'pricing.js',
+  'codex-tokens.js',
+  'claude-tokens.js',
+  'token-art.js',
   'svg.js',
   'usage.js',
-  ...['cash', 'category', 'clock', 'level', 'model', 'percent'].map(
+  ...['cash', 'category', 'clock', 'level', 'model', 'percent', 'tokens'].map(
     (icon) => 'art/' + icon + '.svg',
   ),
   'art/plugin.png',

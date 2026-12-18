@@ -110,7 +110,7 @@ test('Claude timer tracks actual turns, tool results and idle periods', (ctx) =>
 test('All keys animate and render valid SVG with or without data', () => {
   const done = { state: 'done', duration: 123456, model: 'claude-sonnet-4-6', effort: 'medium' };
   assert.deepEqual(modelLabel('gpt-5.4-mini'), ['GPT-5.4', 'Mini']);
-  assert.equal(manifest.Actions.length, 12);
+  assert.equal(manifest.Actions.length, 14);
   for (const act of manifest.Actions) {
     const k = act.UUID.split('.').pop();
     for (const opt of [{}, { detail: true }, { error: true }]) {
@@ -128,9 +128,28 @@ test('All keys animate and render valid SVG with or without data', () => {
   }
 });
 class WorkerTest extends EventEmitter {
-  postMessage(ps) {
-    for (const p of ps)
-      this.emit('message', { p, value: { state: 'done', duration: 5000, effort: 'medium' } });
+  postMessage({ providers, tokenRows }) {
+    for (const p of providers)
+      this.emit('message', {
+        p,
+        value: {
+          state: 'done',
+          duration: 5000,
+          effort: 'medium',
+          tokens: tokenRows.includes(p)
+            ? {
+                calls: 2,
+                total: 12000,
+                input: 11000,
+                output: 1000,
+                read: 9000,
+                write: 0,
+                usd: 0.23,
+                agents: 1,
+              }
+            : null,
+        },
+      });
     this.emit('message', { ready: true });
   }
   terminate() {
@@ -174,7 +193,14 @@ test('Stream Deck lifecycle, key actions and usage request throttling', async ()
   try {
     all.forEach((k) => ws.receive('willAppear', k));
     await new Promise((r) => setTimeout(r, 150));
-    assert.equal(Object.keys(ws.images).length, 12);
+    assert.equal(Object.keys(ws.images).length, 14);
+    for (const k of ['otokens', 'ctokens']) {
+      assert.match(ws.images[k], /~\$0\.23/);
+      ws.receive('keyDown', k);
+      assert.match(ws.images[k], />IN</);
+      ws.receive('keyDown', k);
+      assert.match(ws.images[k], />TOKENS</);
+    }
     assert.equal(oc, 1);
     assert.equal(cc, 1);
     assert.match(ws.images.week, /75%/);

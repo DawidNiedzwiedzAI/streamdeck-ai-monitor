@@ -134,7 +134,9 @@ function tile(key, d, now) {
   }
   return svg + end;
 }
+const { renderTokens } = require('./token-art');
 function render(kind, d, now, opts = {}) {
+  if (kind === 'otokens' || kind === 'ctokens') return renderTokens(kind, d, now, opts);
   return ['cleft', 'ccash', 'creset', 'week', 'used', 'reset'].includes(kind)
     ? budget.render(kind, d, now, opts)
     : tile(kind, d, now);

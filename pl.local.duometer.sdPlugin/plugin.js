@@ -40,6 +40,7 @@ function run(
   const providers = () => [
     ...new Set([...keys.values()].filter((k) => !quota(k)).map((k) => k.kind[0])),
   ];
+  const isTokens = (k) => ['otokens', 'ctokens'].includes(k.kind);
   function scan() {
     const active = providers();
     if (!active.length || reading || Date.now() < nextTask) return;
@@ -58,6 +59,19 @@ function run(
         if (m.error && now - t.ok < 12000) return;
 
         if (!m.error) t.ok = now;
+        const old = t.value?.tokens,
+          fresh = m.value?.tokens;
+        if (
+          fresh &&
+          old &&
+          fresh.total > old.total &&
+          m.value.state === 'active' &&
+          t.value.start === m.value.start
+        ) {
+          t.from = old;
+          t.changed = now;
+        } else if (!fresh || t.value?.start !== m.value?.start || m.value?.state !== 'active')
+          t.from = null;
         t.value = m.value;
         paint();
       });
@@ -72,7 +86,10 @@ function run(
       w.on('error', detach);
       w.on('exit', detach);
     }
-    worker.postMessage(active);
+    worker.postMessage({
+      providers: active,
+      tokenRows: [...keys.values()].filter(isTokens).map(provider),
+    });
   }
   function send(obj) {
     if (ws.readyState === 1) ws.send(JSON.stringify(obj));
@@ -84,14 +101,15 @@ function run(
     const cache = new Map();
     for (const [context, key] of keys) {
       const detail = key.until > now;
-      const id = key.kind + detail;
+      const second = detail && key.until - now <= 5000;
+      const id = key.kind + detail + second;
       if (!cache.has(id)) {
         const p = provider(key),
           t = task[p],
           { data, busy, failed } = meters[p];
         const svg = quota(key)
           ? render(key.kind, data, now, { detail, busy, error: failed })
-          : render(key.kind, t?.value, now);
+          : render(key.kind, t?.value, now, { detail, second, from: t.from, changed: t.changed });
         cache.set(id, 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'));
       }
       const image = cache.get(id);
@@ -179,6 +197,7 @@ function run(
         row = provider(key),
         { data, failed } = meters[row];
       if (!quota(key)) {
+        if (isTokens(key)) key.until = key.until > Date.now() ? 0 : Date.now() + 10000;
         nextTask = 0;
         scan();
       } else if (key.kind === 'week' || key.kind === 'cleft') {

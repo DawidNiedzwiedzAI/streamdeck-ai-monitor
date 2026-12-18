@@ -2,8 +2,8 @@
   "Name": "AI Monitor",
   "UUID": "pl.local.duometer",
   "Author": "Dawid Niedzwiedz",
-  "Description": "Animated weekly Codex usage, monthly Claude Code Enterprise budget, models, effort and task timers on Windows. Independent community project.",
-  "Version": "1.1.0.0",
+  "Description": "Animated Codex and Claude Code keys for Windows. Track usage, model, effort, task time, tokens and estimated API costs.",
+  "Version": "1.2.0.0",
   "SDKVersion": 2,
   "Software": {
     "MinimumVersion": "7.1"
@@ -113,6 +113,21 @@
       ]
     },
     {
+      "UUID": "pl.local.duometer.otokens",
+      "Name": "Codex · Tokens & cost",
+      "Icon": "art/tokens",
+      "Tooltip": "Show input, output and cache hits, then exact tokens, calls and subagents. USD is an API estimate.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/otokens-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
       "UUID": "pl.local.duometer.cmodel",
       "Name": "Claude · Model",
       "Icon": "art/model",
@@ -153,6 +168,21 @@
       "States": [
         {
           "Image": "art/ctime-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "pl.local.duometer.ctokens",
+      "Name": "Claude · Tokens & cost",
+      "Icon": "art/tokens",
+      "Tooltip": "Show input, output and cache hits, then exact tokens, calls and subagents. USD is an API estimate.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/ctokens-key",
           "ShowTitle": false
         }
       ]
