@@ -1,0 +1,26 @@
+# Project context
+
+This repository ships one Windows Stream Deck plugin, AI Monitor, maintained by Dawid Niedzwiedz. The canonical remote is `https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor.git`. Keep unrelated applications in their own repositories.
+
+## Where to start
+
+Read `README.md`, `docs/data-sources.md` and the latest entry in `CHANGELOG.md`. Check `git status` and the current branch before editing. The runnable source is the `pl.local.duometer.sdPlugin/` directory. The folder and action UUIDs are stable installation identifiers. Renaming them breaks saved key assignments.
+
+- `manifest.json` declares twelve independent keypad actions. The suggested layout is six blue Codex keys and six orange Claude Code keys. All labels, documentation and comments are English.
+- `plugin.js` handles Stream Deck events, the localhost socket, visible-key scheduling, backoff and the task worker. Provider codes `o` and `c` mean Codex and Claude.
+- `usage.js` reads the weekly Codex quota. `meter.js` reads the monthly Claude Code Enterprise USD allowance. Keep percentages and integer cents separate.
+- `sessions.js` runs local, read-only adapters in a worker. It selects a recent active user turn or the last completed task. Keep task display independent of usage availability.
+- `svg.js` contains primitives. `budget.js` renders both usage rows. `art.js` dispatches frames and renders model, effort and task time.
+- `scripts/` contains development tools. Generated key icons are tracked. The installer and checksum belong in release assets.
+
+## Boundaries
+
+Keep the plugin usable with only one provider installed. No title keys, credential extraction, hidden telemetry, chat exports or personal fixtures. Do not query provider APIs directly with stored login tokens. Do not read real user logs for unit tests. Use synthetic SQLite and JSONL fixtures. Do not edit a user's live Stream Deck profile as part of the build.
+
+## Changing the plugin
+
+Run `npm ci --ignore-scripts` with Node 24, then `npm run check` and `npm run pack`. Use `npm run assets` after changing fallback art or IDs and `npm run preview` after changing rendered output. Inspect the diff, example values and package contents. Update version fields and release notes together. A local build does not publish to GitHub. See `CONTRIBUTING.md` for the release process.
+
+## Extending the provider list
+
+Keep one shared renderer and one lifecycle. For a third service, first replace binary provider selection with an explicit provider registry and action metadata. Do not infer the new service from the absence of another provider. Give it a dedicated adapter, independent polling state and fixtures. Model missing capabilities explicitly. Never invent monetary or token equivalents. A separate distribution makes sense if permissions or installation requirements diverge.

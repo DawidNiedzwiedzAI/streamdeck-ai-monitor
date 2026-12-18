@@ -1,0 +1,32 @@
+# Data sources and troubleshooting
+
+## What runs when a key is visible
+
+The plugin registers with Stream Deck on its loopback WebSocket. SVG frames are sent to the Stream Deck software, which renders them on the device. Only relevant providers are polled. With no visible actions the renderer stops, the session worker exits and no new polls are scheduled. An already running usage check may finish.
+
+| Keys          | Input                                                            | Processing                                                                                                                                                                                                                                                          |
+| ------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Codex usage   | Microsoft Store package `OpenAI.Codex`                           | Locate its executable through `Get-AppxPackage`. Start `codex app-server` over standard input and output and request `account/rateLimits/read`. Accept only the 10,080-minute window.                                                                               |
+| Claude budget | Native Claude Code executable                                    | Verify its Authenticode signature and publisher. Request `get_usage` over standard input and output in safe mode with session persistence disabled. Read USD amounts in cents. Compute reset at the first day of the next month, 00:00 UTC.                         |
+| Codex task    | `~/.codex/state_5.sqlite` and `~/.codex/thread_history_1.sqlite` | Open both databases read-only. Select model and effort for up to 20 recently updated user threads and read the last turn's status, start and duration. No title or message columns are selected.                                                                    |
+| Claude task   | `~/.claude/projects/<project>/<session>.jsonl`                   | Inspect up to 12 recently modified top-level session logs. Read up to 8 MiB from each tail initially and process complete appended lines on later checks. Ignore sidechains and tool results as task starts. Use assistant and completion events to stop the timer. |
+
+The provider programs manage authentication and may communicate with their respective services. The plugin does not open credential files, ask for a new API key, install hooks, send prompts to a model or write its own transcript log. The Claude reader parses events containing text locally to distinguish user requests, commands and interruptions. It retains offsets, file metadata and task state in memory. Only the model, effort, timestamps and status are returned to the rendering process.
+
+Usage and task keys have separate data paths. Use just the three usage keys for a provider to avoid its local task reader entirely. The task keys cannot show work from a different machine unless it appears in the expected local data. The signed-in provider account and local session history may differ on a shared machine.
+
+## Reading the display
+
+| Display                | Meaning                                                          | What to check                                                                                                        |
+| ---------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **SYNC** or three dots | A usage request is running                                       | Wait for the CLI to return.                                                                                          |
+| **NO DATA**            | No matching allowance or provider response                       | Check the relevant installation and sign-in. Verify that your plan reports a weekly window or Enterprise USD budget. |
+| **STALE**              | The latest request failed or the reading is over ten minutes old | Press Remaining. Expired readings and readings older than 30 minutes disappear.                                      |
+| **IDLE** or a dash     | No reliable task state                                           | Start a task and wait for its first model event. A turn with no updates for 20 minutes can become unconfirmed.       |
+| **STOP** or **ERROR**  | A task was interrupted or failed                                 | Review the provider application.                                                                                     |
+
+Automatic usage requests normally run every five minutes and back off after errors. Manual requests have a 30-second cooldown. Switching back to a page can refresh a reading after a minute. Long-running turns, compacted logs and provider schema changes can affect timing. Verify billing and allowances in the provider's own interface.
+
+## Reporting problems
+
+Include the app version, plugin version, affected key and expected behavior. Use invented data. Do not attach raw databases, transcripts, credentials, usage screenshots or an exported Stream Deck profile.

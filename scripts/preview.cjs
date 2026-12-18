@@ -1,0 +1,74 @@
+const { Resvg } = require('@resvg/resvg-js');
+const { GIFEncoder, quantize, applyPalette } = require('gifenc');
+const fs = require('node:fs');
+const { render } = require('../pl.local.duometer.sdPlugin/art');
+const gif = GIFEncoder();
+const start = Date.UTC(2030, 3, 17, 12, 0, 0); // Fictional, reproducible example.
+const usage = { left: 75, reset: start + 372600000, readAt: start };
+const usd = {
+  left: 36,
+  remaining: 3600,
+  limit: 10000,
+  used: 6400,
+  readAt: start,
+  reset: Date.UTC(2030, 4, 1),
+};
+const o = { model: 'gpt-5.4', effort: 'xhigh', state: 'active', start: start - 245000 };
+const c = {
+  model: 'claude-sonnet-4-6',
+  effort: 'medium',
+  state: 'done',
+  duration: 192000,
+  start: start - 192000,
+};
+const w = 982,
+  h = 338;
+function key(x, y, svg) {
+  const prefix = 'k' + x + '_' + y + '_';
+  const inner = svg
+    .replace(/<svg[^>]*>|<\/svg>/g, '')
+    .replaceAll('id="', 'id="' + prefix)
+    .replaceAll('url(#', 'url(#' + prefix);
+  return (
+    '<g transform="translate(' +
+    (14 + 162 * x) +
+    ' ' +
+    (16 + 162 * y) +
+    ')"><rect x="-5" y="-5" width="154" height="154" rx="22" fill="#08090d" stroke="#42434a" stroke-width="2"/><g clip-path="url(#key)">' +
+    inner +
+    '</g></g>'
+  );
+}
+function draw(i, opts = {}) {
+  const t = start + 125 * i;
+  let svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="982" height="338" viewBox="0 0 982 338"><defs><clipPath id="key"><rect width="144" height="144" rx="16"/></clipPath></defs><rect width="982" height="338" rx="15" fill="#22232a"/>';
+  for (const [x, k] of ['week', 'used', 'reset', 'model', 'effort', 'time'].entries()) {
+    svg += key(x, 0, x < 3 ? render(k, usage, t, opts) : render('o' + k, o, t, opts));
+    svg += key(
+      x,
+      1,
+      x < 3 ? render(['cleft', 'ccash', 'creset'][x], usd, t, opts) : render('c' + k, c, t, opts),
+    );
+  }
+  return new Resvg(svg + '</svg>', {
+    background: '#22232a',
+    font: { loadSystemFonts: true },
+  }).render();
+}
+let palette;
+for (let i = 0; i < 48; i++) {
+  const frame = draw(i);
+  if (!i) {
+    fs.mkdirSync('docs', { recursive: true });
+    fs.writeFileSync('docs/preview.png', frame.asPng());
+    palette = quantize(frame.pixels, 256);
+  }
+  gif.writeFrame(applyPalette(frame.pixels, palette), w, h, {
+    palette: i === 0 ? palette : undefined,
+    delay: i % 2 ? 130 : 120,
+    repeat: 0,
+  });
+}
+gif.finish();
+fs.writeFileSync('docs/preview.gif', gif.bytes());

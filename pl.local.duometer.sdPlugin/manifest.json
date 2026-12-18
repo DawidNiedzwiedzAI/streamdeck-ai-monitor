@@ -1,0 +1,206 @@
+{
+  "Name": "AI Monitor",
+  "UUID": "pl.local.duometer",
+  "Author": "Dawid Niedzwiedz",
+  "Description": "Animated weekly Codex usage, monthly Claude Code Enterprise budget, models, effort and task timers on Windows. Independent community project.",
+  "Version": "1.1.0.0",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24"
+  },
+  "CodePath": "plugin.js",
+  "Icon": "art/plugin",
+  "Category": "AI Monitor",
+  "CategoryIcon": "art/category",
+  "Actions": [
+    {
+      "UUID": "pl.local.duometer.week",
+      "Name": "Codex · Remaining",
+      "Icon": "art/percent",
+      "Tooltip": "Refresh usage and show the last update time.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/week-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "pl.local.duometer.used",
+      "Name": "Codex · Used",
+      "Icon": "art/percent",
+      "Tooltip": "Show remaining weekly allowance.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/used-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "pl.local.duometer.reset",
+      "Name": "Codex · Reset",
+      "Icon": "art/clock",
+      "Tooltip": "Show the local reset date and time.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/reset-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "pl.local.duometer.omodel",
+      "Name": "Codex · Model",
+      "Icon": "art/model",
+      "Tooltip": "Refresh session info.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/omodel-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "pl.local.duometer.oeffort",
+      "Name": "Codex · Thinking",
+      "Icon": "art/level",
+      "Tooltip": "Refresh session info.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/oeffort-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "pl.local.duometer.otime",
+      "Name": "Codex · Task time",
+      "Icon": "art/clock",
+      "Tooltip": "Refresh task time.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/otime-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "pl.local.duometer.cmodel",
+      "Name": "Claude · Model",
+      "Icon": "art/model",
+      "Tooltip": "Refresh session info.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/cmodel-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "pl.local.duometer.ceffort",
+      "Name": "Claude · Thinking",
+      "Icon": "art/level",
+      "Tooltip": "Refresh session info.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/ceffort-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "pl.local.duometer.ctime",
+      "Name": "Claude · Task time",
+      "Icon": "art/clock",
+      "Tooltip": "Refresh task time.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/ctime-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "pl.local.duometer.cleft",
+      "Name": "Claude · Remaining",
+      "Icon": "art/percent",
+      "Tooltip": "Refresh usage and show the last update time.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/cleft-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "pl.local.duometer.ccash",
+      "Name": "Claude · Budget",
+      "Icon": "art/cash",
+      "Tooltip": "Show monthly spend.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/ccash-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "pl.local.duometer.creset",
+      "Name": "Claude · Reset",
+      "Icon": "art/clock",
+      "Tooltip": "Show the local reset date and time.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/creset-key",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ]
+}

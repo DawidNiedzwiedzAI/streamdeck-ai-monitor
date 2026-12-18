@@ -1,0 +1,4 @@
+node_modules
+dist
+package-lock.json
+pl.local.duometer.sdPlugin/art

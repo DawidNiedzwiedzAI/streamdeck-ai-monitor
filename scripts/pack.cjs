@@ -1,0 +1,59 @@
+'use strict';
+const fs = require('node:fs');
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { name, version } = require('../package.json');
+const plugin = 'pl.local.duometer.sdPlugin';
+const manifest = require('../' + plugin + '/manifest.json');
+if (manifest.Version !== version + '.0')
+  throw new Error('Manifest and package versions must match.');
+const cliDir = path.resolve('node_modules', '@elgato', 'cli');
+const bin = require(path.join(cliDir, 'package.json')).bin;
+const entry = typeof bin === 'string' ? bin : bin.streamdeck;
+fs.mkdirSync('dist', { recursive: true });
+const temp = fs.mkdtempSync(path.resolve('dist', 'build-'));
+// The CLI normalizes the manifest on disk. Stage only the distribution files.
+const staged = path.join(temp, plugin);
+const files = [
+  'LICENSE.txt',
+  'manifest.json',
+  'art.js',
+  'budget.js',
+  'meter.js',
+  'plugin.js',
+  'sessions.js',
+  'svg.js',
+  'usage.js',
+  ...['cash', 'category', 'clock', 'level', 'model', 'percent'].map(
+    (icon) => 'art/' + icon + '.svg',
+  ),
+  'art/plugin.png',
+  'art/plugin@2x.png',
+  ...manifest.Actions.map((action) => action.States[0].Image + '.svg'),
+];
+fs.mkdirSync(path.join(staged, 'art'), { recursive: true });
+for (const f of files) {
+  if (!/^(art\/)?[a-zA-Z0-9@-]+\.(js|json|png|svg|txt)$/.test(f))
+    throw new Error('Invalid asset path');
+  fs.copyFileSync(path.join(plugin, f), path.join(staged, f), fs.constants.COPYFILE_EXCL);
+}
+execFileSync(
+  process.execPath,
+  [path.join(cliDir, entry), 'pack', staged, '--no-update-check', '--output', temp],
+  { stdio: 'inherit' },
+);
+const built = path.join(temp, manifest.UUID + '.streamDeckPlugin');
+const file = name + '-' + version + '.streamDeckPlugin';
+const bytes = fs.readFileSync(built);
+fs.writeFileSync(path.join('dist', file), bytes);
+fs.writeFileSync(
+  'dist/SHA256SUMS.txt',
+  createHash('sha256').update(bytes).digest('hex') + '  ' + file + '\n',
+);
+fs.unlinkSync(built);
+for (const f of files) fs.unlinkSync(path.join(staged, f));
+fs.rmdirSync(path.join(staged, 'art'));
+fs.rmdirSync(staged);
+fs.rmdirSync(temp);
+console.log('Packaged dist/' + file);
