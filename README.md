@@ -28,15 +28,29 @@ _Example values. [View the still image](docs/preview.png)._
 
 1. Install **Elgato Stream Deck 7.1 or later**. The plugin uses its bundled Node.js 24 runtime. Check [Elgato’s system requirements](https://help.elgato.com/hc/en-us/articles/34512594204049-Elgato-Stream-Deck-Software-System-Requirements) for your version. The plugin manifest allows Windows 10 or later and macOS 13 or later. The host app and provider tools may require a newer system.
 2. Run a task locally with Codex or Claude Code. The **Tokens & cost**, **Task time**, **Model** and **Thinking** keys use local history. To also see allowances, sign in with the appropriate tools below. Either provider can be used on its own.
-3. Download the same `.streamDeckPlugin` installer on either platform from the [latest release](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/latest). Choose **1.3.0 or newer** for macOS. Open the file and confirm installation in Stream Deck.
-4. Choose your device and open **Actions → AI Monitor**. Drag the actions onto free keys. For a Stream Deck XL, create a profile called **AI Monitor** and use the order in the table above, with Codex in row one and Claude Code in row two. On smaller devices start with **Remaining**, **Task time** and **Tokens & cost**.
+3. Connect the device and open Stream Deck. Download the `.streamDeckPlugin` installer from the [latest release](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/latest). Open it and choose **Install**. The same file works on Windows and macOS.
+4. **Stream Deck XL (32 keys)** — On first install, choose **Install Profile(s)** when prompted. Stream Deck switches to **AI Monitor XL**. Version 1.4.0 and later include all fourteen keys in this editable profile. No separate import is required.
+5. **Other devices or a custom layout** — Open **Actions → AI Monitor** and drag the actions you want onto free keys. On smaller devices start with **Remaining**, **Task time** and **Tokens & cost**.
+
+### Stream Deck XL layout
+
+The first two rows follow the preview above. The eighth column and the bottom two rows stay free, leaving 18 keys for your own shortcuts.
+
+| Row                  | 1         | 2      | 3     | 4     | 5        | 6         | 7             |
+| -------------------- | --------- | ------ | ----- | ----- | -------- | --------- | ------------- |
+| Codex (blue)         | Remaining | Used   | Reset | Model | Thinking | Task time | Tokens & cost |
+| Claude Code (orange) | Remaining | Budget | Reset | Model | Thinking | Task time | Tokens & cost |
+
+**Upgrading or missed the prompt?** Your current assignments stay in place. Select **AI Monitor XL** from the profile menu if it is already installed. If you want the layout and it is missing, open the optional `.streamDeckProfile` from the same release after installing the plugin, then select your XL. Import it only once. Stream Deck controls which profile opens on startup.
+
+**Switching computers?** Repeat the installation on each computer. The profile only assigns keys. It contains no account details, device serial number or session history. While the full layout is visible, the plugin checks both providers. You can remove either row.
+
+### Allowance requirements
 
 | Allowance                        | Windows                                                     | macOS                                                                                                   |
 | -------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | Codex weekly quota               | Microsoft Store `OpenAI.Codex` package                      | ChatGPT.app with the bundled Codex CLI, or a supported Codex.app in `/Applications` or `~/Applications` |
 | Claude Enterprise monthly budget | Native Claude Code at `%USERPROFILE%\.local\bin\claude.exe` | Native Claude Code at `~/.local/bin/claude`                                                             |
-
-**Switching computers?** Install the plugin and assign the keys on each host. Each computer displays its own local tasks. Existing Windows assignments survive the update. If upgrading from 1.1, add the two **Tokens & cost** keys next to the timers.
 
 For the initial usage reading, allow time for the provider CLI to start. Press **Remaining** to request another reading. Automatic checks run about every five minutes while usage keys are visible. Task details refresh about every 2.5 seconds.
 
@@ -57,7 +71,7 @@ npm run check
 npm run pack
 ```
 
-The installer and its SHA-256 checksum are written to `dist/`. Tests run on synthetic data without provider accounts. See [CONTRIBUTING.md](CONTRIBUTING.md) for a guide to adding providers and [CHANGELOG.md](CHANGELOG.md) for release notes.
+The installer, optional XL profile and SHA-256 checksums are written to `dist/`. Tests run on synthetic data without provider accounts. See [CONTRIBUTING.md](CONTRIBUTING.md) for a guide to adding providers and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## License
 
