@@ -1,8 +1,8 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { macBinary } = require('../pl.local.duometer.sdPlugin/macos');
-const manifest = require('../pl.local.duometer.sdPlugin/manifest.json');
+const { macBinary } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/macos');
+const manifest = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/manifest.json');
 
 test('One Node 24 entry point supports both Stream Deck platforms', () => {
   assert.deepEqual(Object.fromEntries(manifest.OS.map((o) => [o.Platform, o.MinimumVersion])), {
@@ -161,8 +161,8 @@ if (process.platform === 'win32') {
       spawns.push([file, args]);
       throw Error('mock spawn');
     });
-    const { readWeekly } = require('../pl.local.duometer.sdPlugin/usage');
-    const { readMonthly } = require('../pl.local.duometer.sdPlugin/meter');
+    const { readWeekly } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/usage');
+    const { readMonthly } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/meter');
     t.mock.method(fs, 'existsSync', (file) => file === codex);
     t.mock.method(fs.promises, 'stat', async (file) => {
       assert.equal(file, claude);

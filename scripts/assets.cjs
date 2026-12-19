@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const dir = path.join(__dirname, '..', 'pl.local.duometer.sdPlugin', 'art');
-const { render } = require('../pl.local.duometer.sdPlugin/art');
+const dir = path.join(__dirname, '..', 'com.dawidniedzwiedz.ai-monitor.sdPlugin', 'art');
+const { render } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/art');
 fs.mkdirSync(dir, { recursive: true });
 const icon = (name, body, size = 28) => {
   const svg =
@@ -57,7 +57,7 @@ icon(
   '<g stroke="#fff" stroke-width="2.1" fill="none" stroke-linecap="round"><ellipse cx="14" cy="7" rx="10" ry="4"/><path d="M4 7v14a10 4 0 0 0 20 0V7 M4 14a10 4 0 0 0 20 0"/></g>',
   20,
 );
-for (const act of require('../pl.local.duometer.sdPlugin/manifest.json').Actions) {
+for (const act of require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/manifest.json').Actions) {
   const k = act.UUID.split('.').pop();
   fs.writeFileSync(path.join(dir, k + '-key.svg'), render(k, null, 0));
 }

@@ -1,7 +1,7 @@
 const { Resvg } = require('@resvg/resvg-js');
 const { GIFEncoder, quantize, applyPalette } = require('gifenc');
 const fs = require('node:fs');
-const { render } = require('../pl.local.duometer.sdPlugin/art');
+const { render } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/art');
 const gif = GIFEncoder();
 const start = Date.UTC(2030, 3, 17, 12, 0, 0); // Fictional, reproducible example.
 const usage = { left: 75, reset: start + 372600000, readAt: start };

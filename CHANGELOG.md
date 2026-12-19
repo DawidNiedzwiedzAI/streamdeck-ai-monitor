@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 · Marketplace candidate
+
+- Changed the plugin and action UUID prefix from `pl.local.duometer` to `com.dawidniedzwiedz.ai-monitor`. This is a separate installation. Follow the [migration steps](README.md#moving-from-140-or-earlier) before removing the old plugin.
+- Added a 15-key profile with all fourteen actions and a free center key on the bottom row. Kept the two-row XL layout under the new plugin identity.
+- Added checks for both packaged profiles and 72-pixel key rendering. Documented testing limits, provider requirements and [privacy](PRIVACY.md).
+
 ## 1.4.0 · 2026-12-19
 
 - Bundled an editable **AI Monitor XL** profile in the Windows and macOS installer. On first installation with a Stream Deck XL connected, choose **Install Profile(s)** to switch to the new layout.

@@ -3,9 +3,9 @@ const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { profileFile } = require('./profile.cjs');
+const { profileFiles, layouts } = require('./profile.cjs');
 const { name, version } = require('../package.json');
-const plugin = 'pl.local.duometer.sdPlugin';
+const plugin = 'com.dawidniedzwiedz.ai-monitor.sdPlugin';
 const manifest = require('../' + plugin + '/manifest.json');
 if (manifest.Version !== version + '.0')
   throw new Error('Manifest and package versions must match.');
@@ -19,7 +19,7 @@ const staged = path.join(temp, plugin);
 const files = [
   'LICENSE.txt',
   'manifest.json',
-  profileFile,
+  ...profileFiles,
   'art.js',
   'budget.js',
   'meter.js',
@@ -41,7 +41,7 @@ const files = [
 ];
 fs.mkdirSync(path.join(staged, 'art'), { recursive: true });
 for (const f of files) {
-  if (f !== profileFile && !/^(art\/)?[a-zA-Z0-9@-]+\.(js|json|png|svg|txt)$/.test(f))
+  if (!profileFiles.includes(f) && !/^(art\/)?[a-zA-Z0-9@-]+\.(js|json|png|svg|txt)$/.test(f))
     throw new Error('Invalid asset path');
   fs.copyFileSync(path.join(plugin, f), path.join(staged, f), fs.constants.COPYFILE_EXCL);
 }
@@ -54,7 +54,10 @@ const built = path.join(temp, manifest.UUID + '.streamDeckPlugin');
 const file = name + '-' + version + '.streamDeckPlugin';
 const assets = [
   [file, fs.readFileSync(built)],
-  [name + '-xl-' + version + '.streamDeckProfile', fs.readFileSync(path.join(staged, profileFile))],
+  ...Object.keys(layouts).map((layout, i) => [
+    name + '-' + layout + '-' + version + '.streamDeckProfile',
+    fs.readFileSync(path.join(staged, profileFiles[i])),
+  ]),
 ];
 let hashes = '';
 for (const [filename, bytes] of assets) {
