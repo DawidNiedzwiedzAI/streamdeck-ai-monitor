@@ -2,6 +2,15 @@
 
 This repository ships one Stream Deck plugin for Windows and macOS, AI Monitor, maintained by Dawid Niedzwiedz. The canonical remote is `https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor.git`. Keep unrelated applications in their own repositories.
 
+## Repository check at chat start
+
+On the first message of each new local Codex chat, including discussions, check once on Windows and macOS. Skip on request or when offline. This check is read-only and must never block the task.
+
+1. Confirm the Git root and verify that `origin` is the GitHub repository `DawidNiedzwiedzAI/streamdeck-ai-monitor` before contacting GitHub. Inspect `git --no-optional-locks status --short --branch`. Use `git rev-parse --verify refs/heads/main` even on a task branch.
+2. Use GitHub `compare_commits` with that local SHA as `base` and live `main` as `head`. Send only the repository and revisions. Never upload local files. A cached tracking branch cannot confirm freshness.
+3. Stay quiet if identical. Briefly flag incoming commits (`ahead`), local commits missing from the remote branch (`behind`) or diverged history. Mention relevant working changes. If the origin differs, the branch is missing or comparison fails, report the check as inconclusive and continue without guessing.
+4. Never fetch, pull, switch branches, stash, push, install or modify files during this check. Only update when the user requests it. Repository status says nothing about plugin releases, installed files or Stream Deck profiles.
+
 ## Where to start
 
 Read `README.md`, `docs/data-sources.md` and the latest entry in `CHANGELOG.md`. Check `git status` and the current branch before editing. The runnable source is the `com.dawidniedzwiedz.ai-monitor.sdPlugin/` directory. The folder and action UUIDs are stable installation identifiers. Renaming them breaks saved key assignments.
