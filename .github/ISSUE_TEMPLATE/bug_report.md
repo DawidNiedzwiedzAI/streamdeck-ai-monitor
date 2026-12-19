@@ -16,7 +16,7 @@ Describe the expected and actual behavior. Use fictitious numbers for account da
 
 ## Environment
 
-- Windows version
+- Windows or macOS version and CPU architecture
 - Stream Deck app version and device
 - AI Monitor version
 - Provider, CLI version and affected action

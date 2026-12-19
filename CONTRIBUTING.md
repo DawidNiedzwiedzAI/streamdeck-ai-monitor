@@ -24,6 +24,8 @@ npm run pack
 | `npm run preview`  | Render the example PNG and animated GIF with synthetic values |
 | `npm run pack`     | Produce an installer and SHA-256 checksum in `dist/`          |
 
+The CI matrix runs the offline suite, validation and packaging on Windows and macOS. A passing build cannot confirm provider sign-in or USB output.
+
 For hardware testing, import the installer in Stream Deck and add the affected keys to an empty test page. Confirm that page changes stop unnecessary polling. Check an active task, a completed task and a missing provider. Capture screenshots only with synthetic data.
 
 ## Pull requests
@@ -37,7 +39,7 @@ For hardware testing, import the installer in Stream Deck and add the affected k
 ## Maintainer release checklist
 
 1. Set `package.json` to `X.Y.Z` and the manifest to `X.Y.Z.0`. Update the lockfile and changelog.
-2. Run the clean build and check the package contents. Verify the SHA-256 hash with `Get-FileHash` in PowerShell.
+2. Run the clean build and check the package contents. Verify the SHA-256 hash in `dist/` with `Get-FileHash *.streamDeckPlugin` in PowerShell or `shasum -a 256 -c SHA256SUMS.txt` on macOS.
 3. Review the staged diff and ensure the commit uses the intended author and a privacy-preserving email.
-4. Push the reviewed commit, verify CI and create the matching `vX.Y.Z` tag. Attach the installer and `SHA256SUMS.txt` to a GitHub Release.
+4. Push the reviewed commit, verify both CI jobs and create the matching `vX.Y.Z` tag. Attach the installer and `SHA256SUMS.txt` to a GitHub Release.
 5. Check the public download and README links. Do not commit generated installers or local profiles.

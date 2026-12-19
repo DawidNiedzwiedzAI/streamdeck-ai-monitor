@@ -8,4 +8,4 @@ What does this improve, and which actions are affected?
 - [ ] Ran `npm run check` and `npm run pack`.
 - [ ] Checked that fixtures and images contain only synthetic data.
 
-Mention any Windows hardware or provider combinations you tested.
+Mention the operating systems, Stream Deck models and provider combinations you tested.
