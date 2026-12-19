@@ -1,6 +1,6 @@
 {
   "name": "streamdeck-ai-monitor",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "description": "Animated Codex, Claude Code and Gemini (Antigravity CLI) status keys for Elgato Stream Deck on Windows and macOS",
   "private": true,
   "author": "Dawid Niedzwiedz",

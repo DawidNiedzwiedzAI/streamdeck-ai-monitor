@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.0 · 2026-12-19
+
+- Added **AI Monitor XL Live**. Codex, Claude Code and Gemini light up in dedicated rows without moving shortcuts or switching profiles.
+- Added a single startup scan when Live first appears and an animated **SCAN** key on the bottom row. Discovery only runs again on request.
+- A supported allowance activates all seven positions so the first local task can appear automatically. An unavailable provider leaves its row dark on startup.
+- To upgrade, install the plugin and open XL Live. Import the `xl-start` profile if needed. Existing custom pages, compact layouts and 15-key navigation remain available.
+
 ## 1.8.1 · 2026-12-19
 
 - Fixed missing or ambiguous Codex Pro labels in **Providers**. The panel now shows **Pro**, **Pro (More)** or **Pro (Max)** using the names reported by Codex.

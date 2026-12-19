@@ -1,5 +1,5 @@
 'use strict';
-const { createSetup } = require('./setup');
+const { createSetup, isLive } = require('./setup');
 const { catalog, providers } = require('./providers');
 const { Worker } = require('node:worker_threads');
 const kinds = new Set(require('./manifest.json').Actions.map((a) => a.UUID));
@@ -150,7 +150,12 @@ function run(args, getUsage, Socket = WebSocket, TaskWorker = Worker, getBudget,
       const detail = key.until > now;
       const second = detail && key.until - now <= 5000;
       const id =
-        (key.kind || 'status-' + key.action + (key.settings.turnPage ?? '')) + detail + second;
+        (key.kind ||
+          (isLive(key) && key.action !== 'scan'
+            ? 'dark'
+            : 'status-' + key.action + (key.settings.turnPage ?? ''))) +
+        detail +
+        second;
       if (!cache.has(id)) {
         if (!key.kind) {
           cache.set(
@@ -254,6 +259,7 @@ function run(args, getUsage, Socket = WebSocket, TaskWorker = Worker, getBudget,
       else if (worker && !activeProviders().length) dropWorker();
     } else if (event === 'keyDown' && keys.has(context)) {
       const key = keys.get(context);
+      if (key.action === 'scan') return void setup.scan(context);
       if (key.action === 'setup') return void setup.scan(context, true);
       if (!key.kind) return setup.changePage(key);
       const row = provider(key),

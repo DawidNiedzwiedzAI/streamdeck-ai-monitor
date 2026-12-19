@@ -6,24 +6,25 @@
 
 [**First install**](#setup) · [**Set up Gemini**](#gemini-in-antigravity-cli) · [**Add a provider or change a plan**](#add-a-provider-or-change-a-plan) · [**Upgrading from 1.4.0**](#moving-from-140-or-earlier)
 
-![Automatic XL layouts. Codex, Claude Code or Gemini alone can use seven keys. Claude with tasks only uses four. All three with limits and tasks use 21.](docs/auto-setup.png)
+![XL Live examples with Codex, Claude Code and Gemini in dedicated rows and SCAN on the bottom row](docs/auto-setup.png)
 
-_Examples rendered by the plugin with fictional data. The XL has four rows. Only the occupied rows are shown._
+_Examples rendered by the plugin with fictional data._
 
 ## How automatic detection works
 
-The first scan checks sign-in, local task history and supported limits separately for each provider. A plan name alone cannot tell us which readings are available.
+**AI Monitor XL Live** scans once when you first open the page after Stream Deck starts. Codex uses the top row, Claude Code the second and Gemini the third. You can leave the page and come back without triggering a new scan.
 
-Starting with 1.8.1, **Providers** distinguishes **Pro**, **Pro (More)** and **Pro (Max)** for Codex. After updating, select an AI Monitor key and choose **Scan again** to see your plan. You can keep your current layout.
+Installed another supported tool? Sign in, then press **SCAN** on the bottom row. The radar shows **SCANNING**, briefly reports the number of providers found and returns to **SCAN**. Your shortcuts stay in place. There is no periodic search for new installations. Visible counters refresh independently.
 
-| What the scan finds for one provider  | Keys added                                                                         |
-| ------------------------------------- | ---------------------------------------------------------------------------------- |
-| Local tasks and a supported allowance | All 7                                                                              |
-| Tasks without a supported allowance   | 4 · Model, Thinking, Task time, Tokens                                             |
-| An allowance without local tasks      | 3 · Remaining, Used or Budget, Reset                                               |
-| No usable source                      | None for that provider. If none are available, the single Setup key stays visible. |
+| What the scan finds            | XL Live in Automatic mode                                                                                              |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| A supported allowance          | Three allowance keys and four task keys. Before the first local response the task keys can show a dash or **NO DATA**. |
+| Local tasks only               | Four task keys in columns 4–7.                                                                                         |
+| No usable source on first scan | The reserved row stays dark.                                                                                           |
 
-For example, Codex with a weekly limit and local history plus Claude Code with tasks only gives **11 keys**. A missing Claude Enterprise budget does not hide Claude's token counter. Individual fields can still be blank if the selected task has no matching event.
+Dark keys are reserved for later detection. Replacing a reserved key with a shortcut gives that position to the shortcut. A subsequent scan will leave it there.
+
+The 15-key Start profile and earlier compact layouts fit the available readings into 3, 4 or 7 keys per provider. Use **Scan again** and **Apply layout** to change those layouts.
 
 AI Monitor is free and open source. The [complete plugin code](com.dawidniedzwiedz.ai-monitor.sdPlugin/), [profile generator](scripts/profile.cjs) and [tests](test/) are available here under the MIT license.
 
@@ -54,10 +55,10 @@ Press once to see input, output and cache hits. After five seconds, the exact to
 1. Install **Elgato Stream Deck 7.1 or later**. The plugin uses its bundled Node.js 24 runtime. Check [Elgato’s system requirements](https://help.elgato.com/hc/en-us/articles/34512594204049-Elgato-Stream-Deck-Software-System-Requirements) for your version. The plugin manifest allows Windows 10 or later and macOS 13 or later. The host app and provider tools may require a newer system.
 2. Run a local task with Codex, Claude Code or [Gemini in Antigravity CLI](#gemini-in-antigravity-cli). This gives the task keys a reading. To see the allowance, sign in with a [supported provider tool](#allowance-requirements).
 3. Connect the device and open Stream Deck. Download the `.streamDeckPlugin` installer from the [latest release](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/latest). Open it and choose **Install**. The same file works on Windows and macOS.
-4. On a **Stream Deck XL** or **15-key Stream Deck**, choose **Install Profile(s)** to open the one-key **Start** profile. Keep it visible during the first scan. Stream Deck may prompt you **a second time** to install the matching editable layout. Accept that prompt to open your keys.
-5. If you skipped the prompt, import the matching `xl-start` or `classic-start` file from the release. You can also drag **Actions → AI Monitor → Auto setup** to a free key and press it. If Setup stays visible, sign in, run a local task and press it again.
+4. Choose **Install Profile(s)**. On **Stream Deck XL**, open **AI Monitor XL Live** and let the scan finish. On a **15-key Stream Deck**, keep the one-key **Start** profile visible and accept the second prompt to install the matching layout.
+5. If you skipped the prompt, import the matching `xl-start` or `classic-start` file from the release. On smaller devices, add individual actions to a custom page. Only LCD keys are supported.
 
-On smaller devices, add individual actions to a custom page. Start with **Remaining**, **Task time** and **Tokens**. Only LCD keys are supported. Automatic profile switching is available for XL and 15-key models.
+**Upgrading from 1.6–1.8.1 on XL?** Install the new plugin, then select **AI Monitor XL Live**. If it is missing, import the `xl-start` profile once. The installer leaves existing pages intact. Installing the plugin alone or placing the SCAN action on an old page will not create new assignments there. You can copy your shortcuts into the free positions on Live.
 
 ### Gemini in Antigravity CLI
 
@@ -66,27 +67,19 @@ On smaller devices, add individual actions to a custom page. Start with **Remain
 1. [Install Antigravity CLI](https://antigravity.google/docs/install/) on this computer. Use version 1.5.22 or later for [quota reporting](https://antigravity.google/docs/cli/commands/usage/).
 2. In Terminal or PowerShell, run `agy login` and choose your Google account. The [free individual plan](https://antigravity.google/pricing/) works when Google reports a weekly Gemini allowance. Check it with `agy usage`. API key authentication does not provide this reading.
 3. Run `agy`, choose a Gemini model and complete a task. The first model response gives the green keys something to display. The CLI may include a large amount of context even for a short prompt.
-4. If you already have a layout, [scan and apply](#add-a-provider-or-change-a-plan). If this is your first install, let **Start** scan for you.
-
-**Upgrading from 1.7.0?** Open the new installer on each computer. The existing green token key now shows **Tokens & cost**. Your profile stays in place. Press the key to see the call count. No rescan or new task is needed if your previous reading is still available.
-
-**Upgrading from 1.6.0?** Open the new `.streamDeckPlugin` installer on each computer. The plugin ID and existing keys stay the same. Scan and apply to add Gemini to an existing setup. The optional fixed 14-key profiles contain only Codex and Claude Code.
+4. On XL Live, press **SCAN** if the green row is still dark. A supported weekly allowance can activate the row even before step 3. Once it is active, the task keys pick up the first response automatically.
 
 ### Add a provider or change a plan
 
-**No computer restart is required.** The first Start profile scans automatically. Later, the saved layout stays in place across restarts, sign-outs and temporary network failures. Normal counter refreshes do not rearrange your keys.
+- **XL Live** — Sign in to the supported tool and press **SCAN** in column 4 of the bottom row. No restart or profile switch is required.
+- **Compact layouts** — Select an AI Monitor key in the app, choose **Scan again**, review the readings and choose **Apply layout** to switch profiles. Pressing the older **Auto setup** action scans and switches directly.
+- **Any layout** — Select a key in Stream Deck to inspect **Providers**. The panel distinguishes **Pro**, **Pro (More)** and **Pro (Max)** for Codex. Pressing **Remaining** refreshes just that provider's allowance.
 
-1. Sign in to the newly supported tool and finish a task on this computer.
-2. In the Stream Deck app, click **any AI Monitor key** to open **Providers**. Choose **Scan again**. Review the available task and limit indicators and the proposed key count.
-3. Choose **Apply layout** and accept the profile prompt if it appears. To leave your current layout in place, skip Apply.
-
-**Prefer a hardware shortcut?** Drag **Auto setup** to a free key, for example the bottom-right key on XL. Pressing it scans and switches directly if a layout is available. You can also return to **Start** and press **Setup**. You can always scan in the app if your page is full. Pressing **Remaining** only refreshes that provider's allowance.
-
-| Providers setting | Effect                                                                                                                  |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| **Automatic**     | Select the groups that the scan can read.                                                                               |
-| **Enabled**       | Reserve all seven keys even when a reading is unavailable. Missing data can show a dash or **NO DATA**.                 |
-| **Disabled**      | Stop monitoring this provider and exclude it from future scans. Scan and apply to reclaim its keys in a smaller layout. |
+| Providers setting | Effect                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| **Automatic**     | Select the groups that the scan can read.                                                               |
+| **Enabled**       | Reserve all seven keys even when a reading is unavailable. Missing data can show a dash or **NO DATA**. |
+| **Disabled**      | Stop monitoring this provider and exclude it from future scans. XL Live keeps its row dark.             |
 
 Preferences take effect immediately across this computer's Stream Deck devices. Applying selects a bundled profile on the chosen device. Your custom profiles stay intact. Automatic keys in layouts of the same size share their assignments on this computer. Use fixed individual actions if you need different providers on different devices. New services require a plugin version with an adapter for that service.
 
@@ -95,12 +88,12 @@ Preferences take effect immediately across this computer's Stream Deck devices. 
 Version 1.6.0 introduced a new plugin ID, `com.dawidniedzwiedz.ai-monitor`, to identify the author and product. Stream Deck treats the old `pl.local.duometer` build and this one as separate plugins. Existing keys do not migrate automatically.
 
 1. Back up your profiles in Stream Deck. Keep your old installation while checking the new one.
-2. Install the new plugin and follow the Start profile prompts. The optional `xl` and `classic` files without `-start` install the fixed 14-key layout directly. For a custom page, reassign each old action to its new equivalent on a copy of the page.
+2. Install the new plugin and follow the profile prompts. The optional `xl` and `classic` files without `-start` install the fixed 14-key layout directly. For a custom page, reassign each old action to its new equivalent on a copy of the page.
 3. Check that the counters update on the new page. Only remove the old plugin after you have verified that no layout you still need depends on it. If you need to roll back, select your old profile with the original plugin installed.
 
 ### Stream Deck XL layout
 
-With all three providers and all readings available, the first three rows match the animated preview. The eighth column and the bottom row stay free, leaving 11 keys for shortcuts.
+With all three providers and all readings available, the first three rows match the animated preview. With **SCAN** in row 4, column 4, XL Live leaves 10 keys free for shortcuts.
 
 | Row                  | 1         | 2      | 3     | 4     | 5        | 6         | 7             |
 | -------------------- | --------- | ------ | ----- | ----- | -------- | --------- | ------------- |
@@ -122,7 +115,7 @@ The [15-key family](https://docs.elgato.com/streamdeck/hid/stream-deck-classic/)
 | Claude Code | Remaining  | Reset          | Model | Task time       | Tokens & cost |
 | Extra       | Codex Used | Codex Thinking | Free  | Claude Thinking | Claude Budget |
 
-**What was tested.** On macOS with a connected Stream Deck XL, we installed 1.7.0 over 1.6.0, scanned, applied the 21-key layout and verified live readings in all three rows in the Stream Deck app. The Gemini token total matched the result from Antigravity CLI 1.6.1 on a free account. Automated tests cover Windows and macOS, all 64 combinations of task and allowance availability, profile navigation and 72 × 72 rendering. Windows sign-in and physical 15-key hardware have not been tested.
+**What was tested.** The automated suite covers startup and manual scans, profile navigation, availability combinations and 72 × 72 rendering on Windows and macOS. A Windows integration check used real local clients with a simulated Stream Deck connection. CI does not test physical hardware.
 
 **Switching computers?** Install and scan on each computer separately. The profiles contain no account details, device serial number or session history.
 

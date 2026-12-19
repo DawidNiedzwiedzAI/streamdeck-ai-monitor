@@ -34,6 +34,8 @@ const files = [
   'settings.html',
   'settings.js',
   'art/setup.svg',
+  'art/scan.svg',
+  'radar.js',
   'sessions.js',
   'pricing.js',
   'codex-tokens.js',

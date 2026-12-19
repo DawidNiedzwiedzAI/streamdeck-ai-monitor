@@ -51,18 +51,23 @@ function update(data, send) {
               .join(' · ');
   }
   byId('scan').disabled = data.scanning;
-  byId('apply').disabled = data.scanning || data.count === null || !data.supported;
+  byId('apply').hidden = data.live;
+  byId('apply').disabled = data.live || data.scanning || data.count === null || !data.supported;
   byId('message').textContent =
     data.issue ||
     (data.scanning
       ? 'Checking local tools and session history…'
-      : !data.supported
-        ? 'Use individual actions here. Layouts fit XL and 15 keys.'
-        : data.count === null
-          ? 'Scan to preview the available keys.'
-          : data.count === 0
-            ? 'No keys yet. Sign in, run a task, then scan again.'
-            : data.count + ' keys ready. Apply to switch profiles.');
+      : data.live
+        ? data.count === null
+          ? 'Scan to update Live rows.'
+          : data.count + ' metrics active. Layout unchanged.'
+        : !data.supported
+          ? 'Use individual actions here. Layouts fit XL and 15 keys.'
+          : data.count === null
+            ? 'Scan to preview the available keys.'
+            : data.count === 0
+              ? 'No keys yet. Sign in, run a task, then scan again.'
+              : data.count + ' keys ready. Apply to switch profiles.');
 }
 window.connectElgatoStreamDeckSocket = (port, uuid, event, info, actionInfo) => {
   const { action } = JSON.parse(actionInfo);

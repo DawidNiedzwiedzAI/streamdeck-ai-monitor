@@ -3,6 +3,7 @@ const { TAU, two, round, begin, end, gradient, label, dot, star, wave } = requir
 const budget = require('./budget');
 const { catalog } = require('./providers');
 const { statusImage } = require('./setup');
+const { radar } = require('./radar');
 const safe = (s) =>
   String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 function width(s) {
@@ -140,6 +141,7 @@ function tile(key, d, now) {
 }
 const { renderTokens } = require('./token-art');
 function render(kind, d, now, opts = {}) {
+  if (kind === 'scan') return radar(now, opts);
   if (kind === 'setup' || kind === 'slot') return statusImage(undefined, undefined, now);
   const { role, group } = catalog.get(kind);
   if (role === 'tokens') return renderTokens(kind, d, now, opts);

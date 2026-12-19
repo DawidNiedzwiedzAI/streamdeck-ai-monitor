@@ -112,14 +112,14 @@ module.exports = function diagrams({ o, c, g, usage, usd, weekly, start }) {
     orange = '#ffb075',
     mint = '#87e4c3';
   let body =
-    key('setup', 42, 32, 90) +
-    write(160, 68, 'Auto setup', 42, '#f5f8ff', 700) +
-    write(160, 107, 'The first scan checks task history and limits separately.', 27);
-  body += write(1182, 67, 'STREAM DECK XL', 25, blue, 700) + write(1182, 105, 'Top rows shown', 24);
+    key('scan', 42, 32, 90) +
+    write(160, 68, 'XL Live', 42, '#f5f8ff', 700) +
+    write(160, 107, 'Tap SCAN after adding a provider. The other rows stay in place.', 27);
+  body +=
+    write(1182, 67, 'STREAM DECK XL', 25, blue, 700) + write(1182, 105, 'Individual rows', 24);
   const examples = [
     ['Codex only', 'Tasks and weekly limit', blue, { o: both }, 7],
     ['Claude Code only', 'Tasks and monthly budget', orange, { c: both }, 7],
-    ['Claude Code only', 'Tasks, no supported budget', orange, { c: { tasks: true } }, 4],
     ['Gemini only', 'Antigravity CLI · weekly limit', mint, { g: both }, 7],
     ['All three providers', 'Tasks and limits', mint, { ...full, g: both }, 21],
   ];
@@ -136,7 +136,12 @@ module.exports = function diagrams({ o, c, g, usage, usd, weekly, start }) {
     body += grid(2, data, 462, y + 25, 110, rows);
     y += h + 16;
   }
-  body += write(44, y + 27, 'Example data   /   Empty keys are free for your shortcuts.', 23);
+  body += write(
+    44,
+    y + 27,
+    'Example readings   /   Dark rows are reserved. The eighth column stays free.',
+    23,
+  );
   img('auto-setup', y + 60, body);
   const classic =
     write(52, 79, '15-key Stream Deck', 44, '#ffffff', 700) +

@@ -36,6 +36,11 @@ icon('percent', percent, 20);
 icon('category', meter);
 icon('setup', meter, 20);
 icon(
+  'scan',
+  '<g stroke="white" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="14" cy="14" r="11"/><circle cx="14" cy="14" r="6"/><path d="M14 14L23 5"/></g><circle cx="8" cy="17" r="2" fill="white"/>',
+  20,
+);
+icon(
   'plugin',
   '<defs><linearGradient id="t" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#4af6ff"/><stop offset="0.5" stop-color="#0d52b9"/><stop offset="1" stop-color="#ff7928"/></linearGradient></defs><rect width="28" height="28" rx="5" fill="url(#t)"/>' +
     meter,

@@ -39,6 +39,7 @@ async function verify() {
     'providers.js',
     'gemini.js',
     'discovery.js',
+    'radar.js',
     'setup.js',
     'settings.js',
     manifest.PropertyInspectorPath,

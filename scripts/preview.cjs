@@ -58,8 +58,8 @@ const g = {
   },
 };
 const weekly = { left: 82, reset: start + 194400000, readAt: start };
-const w = 1144,
-  h = 500;
+const w = 1306,
+  h = 662;
 function key(x, y, svg) {
   const prefix = 'k' + x + '_' + y + '_';
   const inner = svg
@@ -78,8 +78,14 @@ function key(x, y, svg) {
 }
 function draw(i, opts = {}) {
   const t = start + 125 * i;
-  let svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1144" height="500" viewBox="0 0 1144 500"><defs><clipPath id="key"><rect width="144" height="144" rx="16"/></clipPath></defs><rect width="1144" height="500" rx="15" fill="#22232a"/>';
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><clipPath id="key"><rect width="144" height="144" rx="16"/></clipPath></defs><rect width="${w}" height="${h}" rx="15" fill="#22232a"/>`;
+  for (let y = 0; y < 4; y++) svg += key(7, y, '');
+  for (let x = 0; x < 7; x++)
+    svg += key(
+      x,
+      3,
+      x === 3 ? render('scan', null, t, i < 12 ? { busy: true } : i < 28 ? { found: 3 } : {}) : '',
+    );
   for (const [x, k] of ['week', 'used', 'reset', 'model', 'effort', 'time', 'tokens'].entries()) {
     svg += key(
       x,

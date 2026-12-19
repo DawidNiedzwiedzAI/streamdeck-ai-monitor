@@ -2,6 +2,7 @@
 const { catalog, providers, modes, selectKeys } = require('./providers');
 const manifest = require('./manifest.json');
 const { discover } = require('./discovery');
+const { radar, dark } = require('./radar');
 const { begin, end, gradient, dot, label, wave } = require('./svg');
 
 function statusImage(title = 'SETUP', caption = 'Tap to scan', now = 0) {
@@ -52,6 +53,24 @@ function ordered(keys) {
   const groups = providers.map((p) => keys.filter((k) => catalog.get(k).provider === p.id));
   return groups.sort((a, b) => b.length - a.length).flat();
 }
+// Live uses one fixed position per metric. Never pack a row into an absent provider's space.
+function isLive(k) {
+  return k.action === 'scan' || (k.settings.live === true && catalog.has(k.action));
+}
+function liveKeys(report, preferences, previous = new Set()) {
+  const available = new Set();
+  for (const p of providers) {
+    const state = report?.[p.id],
+      mode = preferences[p.id];
+    if (mode === 'disabled' || (mode !== 'enabled' && state?.login === 'signed out')) continue;
+    const keep = mode === 'enabled' || state?.allowance;
+    // A verified allowance can precede the first transcript. Start the task reader
+    // now so the first local response appears without another discovery pass.
+    for (const key of p.allowance) if (keep || previous.has(key)) available.add(key);
+    for (const key of p.tasks) if (keep || state?.tasks || previous.has(key)) available.add(key);
+  }
+  return available;
+}
 function createSetup({ plugin, send, keys, change, seed, detect = discover, devices = [] }) {
   const types = new Map(devices.map((d) => [d.id, d.type]));
   let config,
@@ -60,9 +79,15 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
     issue = '',
     revision = 0;
   const inspectors = new Set();
+  let started = false,
+    active = new Set(),
+    resultUntil = 0,
+    found = 0;
+  const liveVisible = () => [...keys.values()].some(isLive);
   const typeOf = (k) => types.get(k.device) ?? k.settings.starter;
   function resolve(k) {
-    if (!config || k.action === 'setup') return null;
+    if (!config || k.action === 'setup' || k.action === 'scan') return null;
+    if (isLive(k)) return active.has(k.action) ? k.action : null;
     const { size, slot } = k.settings;
     const kind =
       k.action === 'slot'
@@ -90,6 +115,13 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
     });
   }
   function status(k, now) {
+    if (k.action === 'scan')
+      return radar(now, {
+        busy: scanning,
+        error: !!issue,
+        found: now < resultUntil ? found : undefined,
+      });
+    if (isLive(k)) return dark;
     if (k.action === 'slot' && [0, 1].includes(k.settings.turnPage))
       return statusImage(
         k.settings.turnPage ? 'NEXT' : 'BACK',
@@ -115,6 +147,7 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
       const k = keys.get(context);
       if (!k) continue;
       const supported = !!k.device && !!target(typeOf(k), selected.length, selected);
+      const live = liveVisible();
       send({
         event: 'sendToPropertyInspector',
         context,
@@ -123,7 +156,8 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
           scanning,
           issue,
           supported,
-          count: report ? selected.length : null,
+          live,
+          count: report ? (live ? active.size : selected.length) : null,
           providers: providers.map(({ id, name }) => {
             const data = report?.[id];
             return {
@@ -145,7 +179,7 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
   }
   function apply(context, allowEmpty = false) {
     const k = keys.get(context);
-    if (!k || !report || scanning) return;
+    if (!k || !report || scanning || isLive(k)) return;
     const list = selection(),
       size = list.length;
     const profile = target(typeOf(k), size, list);
@@ -162,6 +196,8 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
     const ticket = ++revision;
     const origin = keys.get(context);
     scanning = true;
+    if (liveVisible()) started = true;
+    resultUntil = 0;
     issue = '';
     notify();
     change();
@@ -169,6 +205,12 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
       const data = await detect({ ...config.modes });
       if (ticket !== revision) return;
       report = data;
+      active = liveKeys(report, config.modes, active);
+      found = providers.filter(
+        (p) =>
+          config.modes[p.id] !== 'disabled' && (report[p.id]?.allowance || report[p.id]?.tasks),
+      ).length;
+      resultUntil = Date.now() + 5000;
       for (const [id, value] of Object.entries(report)) {
         if (value.reading) seed(id, value.reading);
         delete value.reading;
@@ -185,7 +227,15 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
     if (applyOnSuccess && origin === keys.get(context)) apply(context);
   }
   function first() {
-    if (!config || config.configured || scanning || report || issue) return;
+    if (!config || scanning) return;
+    if (liveVisible()) {
+      if (!started) {
+        started = true;
+        if (!report) scan([...keys].find(([, k]) => isLive(k))[0]);
+      }
+      return;
+    }
+    if (config.configured || report || issue) return;
     for (const [context, k] of keys) {
       if (k.action === 'setup' && [0, 2].includes(k.settings.starter) && k.device) {
         scan(context, true);
@@ -204,6 +254,8 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
         const next = saved(payload?.settings);
         if (config && JSON.stringify(config) === JSON.stringify(next)) return true;
         config = next;
+        active = liveKeys(null, config.modes);
+        resultUntil = 0;
         revision++;
         scanning = false;
         report = null;
@@ -232,12 +284,15 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
               report = null;
               issue = '';
               config.modes = next;
+              active = liveKeys(null, next, active);
+              resultUntil = 0;
+              issue = '';
               persist();
               change();
             }
           }
           if (payload?.command === 'scan') scan(context);
-          if (payload?.command === 'apply') apply(context, true);
+          if (payload?.command === 'apply' && !liveVisible()) apply(context, true);
           notify();
         }
         return true;
@@ -262,4 +317,4 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
     },
   };
 }
-module.exports = { createSetup, statusImage, target, saved, ordered };
+module.exports = { createSetup, statusImage, target, saved, ordered, isLive, liveKeys };

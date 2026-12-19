@@ -149,7 +149,7 @@ test('Every capability combination has an exact size on both devices, preserving
     {},
   );
 });
-test('Only setup is offered at install. Dynamic templates use unique, in-bounds slots', async () => {
+test('Start profiles and compact templates use unique, in-bounds slots', async () => {
   assert.equal(manifest.PropertyInspectorPath, 'settings.html');
   assert.deepEqual(
     manifest.Profiles.filter((p) => p.AutoInstall)
@@ -173,6 +173,20 @@ test('Only setup is offered at install. Dynamic templates use unique, in-bounds 
       }
       return Object.entries(keys);
     });
+    if (layout === 'xl-start') {
+      const actions = pages[0].Controllers[0].Actions;
+      assert.equal(items.length, 22);
+      assert.equal(new Set(items.map(([, a]) => a.ActionID)).size, 22);
+      assert.equal(actions['3,3'].UUID, manifest.UUID + '.scan');
+      assert.equal(name, 'AI Monitor XL Live');
+      assert.equal(target(2, 0), name);
+      for (const [i, kind] of all.entries()) {
+        const a = actions[(i % 7) + ',' + Math.floor(i / 7)];
+        assert.equal(a.UUID, manifest.UUID + '.' + kind);
+        assert.deepEqual(a.Settings, { live: true });
+      }
+      continue;
+    }
     assert.equal(items.length, size || 1);
     assert.equal(target(type, size, ['gmodel']), name);
     assert.equal(new Set(items.map(([, a]) => a.ActionID)).size, items.length);
@@ -253,7 +267,15 @@ function host(t, detect, type = 2) {
     emit('sendToPlugin', context, 'setup', { command, modes });
   const messages = (event) => sent.filter((m) => m.event === event);
   const last = (event) => messages(event).at(-1)?.payload;
-  return { appear, globals, emit, ui, messages, last, reads, workers };
+  const image = (context) =>
+    Buffer.from(
+      messages('setImage')
+        .filter((m) => m.context === context)
+        .at(-1)
+        .payload.image.split(',')[1],
+      'base64',
+    ).toString();
+  return { appear, globals, emit, ui, messages, last, reads, workers, image };
 }
 for (const type of [0, 2])
   test('First install, single provider, re-scan and manual switch on type ' + type, async (t) => {
@@ -364,6 +386,129 @@ test('A pending scan cannot override a new opt-out and no profile switch is issu
   await next();
   h.ui('apply');
   assert.equal(h.last('sendToPropertyInspector').supported, false);
+  assert.equal(h.messages('switchToProfile').length, 0);
+});
+function livePage(h) {
+  for (const k of all) h.appear(k, { live: true });
+  h.appear('scan');
+}
+// A scan resolves first. Rebinding schedules the session worker on the next event loop turn.
+async function settled() {
+  await next();
+  await next();
+}
+const liveStatus = () => ({
+  o: { ...full, reading: quota },
+  c: { ...full, reading: { ...quota, remaining: 2300, limit: 8000, used: 5700 } },
+  g: { login: 'signed in', allowance: true, reading: quota, tasks: false },
+});
+for (const globalsFirst of [true, false])
+  test(
+    'XL Live discovers Gemini before its first task, globals first = ' + globalsFirst,
+    async (t) => {
+      let scans = 0;
+      const h = host(t, async () => {
+        scans++;
+        return liveStatus();
+      });
+      if (globalsFirst) h.globals({ configured: true });
+      livePage(h);
+      if (!globalsFirst) h.globals({ configured: true });
+      await settled();
+      assert.equal(scans, 1);
+      assert.match(h.image('scan'), /3 FOUND/);
+      assert.match(h.image('gleft'), /35%/);
+      assert.match(h.image('gmodel'), /MODEL/);
+      assert.match(h.image('gtokens'), /NO DATA/);
+      assert.deepEqual(h.workers.at(-1), {
+        providers: ['o', 'c', 'g'],
+        tokenRows: ['o', 'c', 'g'],
+      });
+      assert.deepEqual(h.reads, []);
+      h.ui('status', undefined, 'scan');
+      assert.equal(h.last('sendToPropertyInspector').count, 21);
+      assert.equal(h.last('sendToPropertyInspector').live, true);
+      for (const k of [...all, 'scan']) h.emit('willDisappear', k, k);
+      livePage(h);
+      await next();
+      assert.equal(scans, 1);
+      assert.equal(h.messages('switchToProfile').length, 0);
+      assert.equal(h.messages('setGlobalSettings').length, 0);
+    },
+  );
+test('SCAN merges simultaneous presses, lights the new row and leaves profiles alone', async (t) => {
+  let finish,
+    runs = 0;
+  const h = host(
+    t,
+    () =>
+      new Promise((resolve) => {
+        runs++;
+        finish = resolve;
+      }),
+  );
+  h.globals();
+  livePage(h);
+  const press = () => h.emit('keyDown', 'scan', 'scan');
+  press();
+  press();
+  assert.equal(runs, 1);
+  assert.match(h.image('scan'), /SCANNING/);
+  const initial = liveStatus();
+  delete initial.g;
+  finish(initial);
+  await settled();
+  assert.match(h.image('scan'), /2 FOUND/);
+  const { dark } = require(dir + 'radar');
+  assert.equal(h.image('gtokens'), dark);
+  assert.deepEqual(h.workers.at(-1).providers, ['o', 'c']);
+  press();
+  h.ui('scan', undefined, 'scan');
+  assert.equal(runs, 2);
+  finish(liveStatus());
+  await next();
+  assert.match(h.image('scan'), /3 FOUND/);
+  assert.match(h.image('gleft'), /35%/);
+  h.ui('apply', undefined, 'gleft');
+  assert.equal(h.messages('switchToProfile').length, 0);
+  assert.equal(h.messages('setGlobalSettings').length, 0);
+  press();
+  finish({ g: { login: 'unknown' } });
+  await next();
+  assert.match(h.image('gleft'), /35%/);
+  press();
+  finish({ g: { login: 'signed out' } });
+  await next();
+  assert.equal(h.image('gleft'), dark);
+  assert.equal(h.image('gtokens'), dark);
+});
+test('Live respects Disabled, ignores a late report, and recovers after a failed scan', async (t) => {
+  let resolve;
+  let fail = false;
+  const h = host(t, async () => {
+    if (fail) throw Error('private');
+    return new Promise((done) => {
+      resolve = done;
+    });
+  });
+  h.globals();
+  livePage(h);
+  h.ui('modes', { g: 'disabled' }, 'scan');
+  resolve(liveStatus());
+  await next();
+  const { dark } = require(dir + 'radar');
+  assert.equal(h.image('gleft'), dark);
+  fail = true;
+  h.emit('keyDown', 'scan', 'scan');
+  await next();
+  assert.match(h.image('scan'), /RETRY/);
+  fail = false;
+  h.emit('keyDown', 'scan', 'scan');
+  resolve(liveStatus());
+  await settled();
+  assert.match(h.image('scan'), /2 FOUND/);
+  assert.equal(h.image('gleft'), dark);
+  assert.deepEqual(h.workers.at(-1).providers, ['o', 'c']);
   assert.equal(h.messages('switchToProfile').length, 0);
 });
 test('Classic navigates between pages for 21 metrics and keeps Gemini on page two', async (t) => {

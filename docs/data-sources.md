@@ -2,16 +2,17 @@
 
 ## Provider detection
 
-On the first appearance of the bundled Start key, the plugin requests its saved settings from Stream Deck and runs one discovery scan. You can repeat the scan by pressing Auto setup or choosing **Scan again** in the Providers panel. A scan runs in a separate worker. Providers are checked independently. Disabled providers are skipped entirely.
+XL Live requests the saved preferences and scans once when first visible in each plugin session. Its **SCAN** key and the **Scan again** command repeat the check on demand. A worker checks providers independently and skips disabled providers. Concurrent requests share the running scan. Page changes and counter refreshes never schedule periodic discovery.
 
 1. The existing verified executable lookup is used for [Codex account/read](https://developers.openai.com/codex/app-server/) with explicit refresh off and [Claude Code auth status](https://code.claude.com/docs/en/cli-reference) with JSON output. For Gemini, the plugin checks [Antigravity CLI sign-in](https://antigravity.google/docs/install/) with `agy login --status`. An explicit signed-out response excludes the provider from automatic selection. Plan labels are optional. No provider credentials are read directly.
 2. A successful weekly or monthly reading adds the three allowance keys. Missing limits do not remove the four task keys when task history is available.
 3. The scanner uses the task readers below without token aggregation. It accepts a readable task if sign-in or an allowance is confirmed. If sign-in is unknown and no allowance is available, only an active task or a task started in the last 20 minutes qualifies. Historical files alone cannot identify a subscription. If needed, use Enabled to keep seven keys.
-4. The plugin asks Stream Deck to [switch to a bundled profile](https://docs.elgato.com/streamdeck/sdk/guides/profiles/). An empty first scan leaves Setup visible. A new scan from the panel waits for Apply. Automatic keys map a slot number to the selected action in plugin settings. Only the original 14-key Codex and Claude Code pair uses fixed actions. Other combinations use templates by size. The 15-key templates for 17, 18 and 21 readings include two pages with navigation keys. The plugin never edits user profile files.
+4. On XL Live the seven assignments for each provider stay in place. A supported allowance activates the task readers so the first task can appear without another scan. Signed-out and disabled providers go dark. An inconclusive rescan can preserve working keys for this session. The scan never rewrites a page.
+5. The 15-key Start profile and legacy Setup key can [switch to a bundled profile](https://docs.elgato.com/streamdeck/sdk/guides/profiles/). An empty first scan leaves Setup visible. A compact scan from the panel waits for Apply. Compact layouts use slots saved by size or the fixed 14-key Codex and Claude Code profile. For 17, 18 and 21 readings the 15-key templates include two pages with navigation keys.
 
 The panel uses [Codex's plan names](https://github.com/openai/codex/blob/main/codex-rs/protocol/src/auth.rs) for the Pro family. It displays `prolite` as **Pro**, `pro` as **Pro (More)** and `promax` as **Pro (Max)**. Unknown labels are omitted. These labels do not change key selection, pricing or the weekly allowance.
 
-A restart restores the existing layout. Sign in, run a task and scan again after changing providers, plans or installations. An unsupported plan or a temporary outage can reduce the proposed count. Review it before applying. Returning to the previous profile is always possible in the Stream Deck application.
+After changing providers, plans or installations, sign in and scan again. In compact layouts an unsupported plan or a temporary outage can reduce the proposed count. Review it before applying.
 
 ## What runs when a key is visible
 
@@ -42,7 +43,7 @@ Usage and task keys have separate data paths. To avoid that provider’s local t
 
 If the task keys work but the allowance keys show **NO DATA**, check the plan, CLI sign-in and installation location. A command that works through a shell alias, npm wrapper or custom PATH may be unavailable to Stream Deck. The plugin skips missing or unverified binaries. Do not copy credentials into the plugin. Both systems read session data under the current user's home directory (`~`). Custom data directories are not detected.
 
-**If the green row is missing**, verify `agy login --status`, then run `agy usage` from the same OS account. A weekly limit alone gives three keys. Run a local Gemini task using `agy` to unlock the other four. Select **Scan again** and **Apply layout**. A task may appear only after its first planner response and may briefly appear finished between tool calls. The timer can drift if the log is updated later. A very long turn can lose its start event outside the supported tail.
+**If the green row is missing**, verify `agy login --status`, then run `agy usage` from the same OS account. Press **SCAN** on XL Live. A weekly limit activates the row. Run a local Gemini task using `agy` to populate the four task keys. On compact layouts, select **Scan again** and **Apply layout** after that task. A task may appear only after its first planner response and may briefly appear finished between tool calls. The timer can drift if the log is updated later. A very long turn can lose its start event outside the supported tail.
 
 **On a second computer**, install and configure AI Monitor there too. To check a new setup, run a local task, wait for the first usage event and watch the token key change. Press it to inspect the breakdown. Switch away and back to the profile to check that readings resume.
 

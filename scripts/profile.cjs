@@ -5,6 +5,7 @@ const { createHash } = require('node:crypto');
 const { ZipWriter, Uint8ArrayWriter, TextReader } = require('@zip.js/zip.js');
 const plugin = path.join(__dirname, '..', 'com.dawidniedzwiedz.ai-monitor.sdPlugin');
 const manifest = require(path.join(plugin, 'manifest.json'));
+const { providers } = require(path.join(plugin, 'providers'));
 
 const layouts = {
   xl: {
@@ -35,6 +36,17 @@ for (const [family, type] of [
   )) {
     const size = entry.AutoInstall ? 0 : Number(entry.Name.split(' ').pop());
     const model = layouts[family].model;
+    if (type === 2 && entry.AutoInstall) {
+      layouts['xl-start'] = {
+        name: entry.Name,
+        model,
+        type,
+        size: 0,
+        live: true,
+        rows: [...providers.map((p) => [...p.allowance, ...p.tasks]), [null, null, null, 'scan']],
+      };
+      continue;
+    }
     const widths =
       type === 2
         ? {
@@ -69,8 +81,9 @@ function identifier(layout, label) {
 }
 
 async function buildProfile(layout) {
-  const { rows, name, model, size, type } = layouts[layout];
-  const id = (label) => identifier(layout, label);
+  const { rows, name, model, size, type, live } = layouts[layout];
+  // Give Live a distinct ID so importing it never overwrites a customized 1.x Start page.
+  const id = (label) => identifier(live ? 'xl-live' : layout, label);
   const { Name, UUID, Version } = manifest;
   const pages = [{}];
   function add(page, position, key, label, settings) {
@@ -108,7 +121,14 @@ async function buildProfile(layout) {
         if (key === 'slot') {
           add(0, x + ',' + y, key, 'slot' + slot, { size, slot });
           slot++;
-        } else add(0, x + ',' + y, key, key, key === 'setup' ? { starter: type } : {});
+        } else
+          add(
+            0,
+            x + ',' + y,
+            key,
+            key,
+            key === 'setup' ? { starter: type } : live && key !== 'scan' ? { live: true } : {},
+          );
       }
   }
   const page = id('page'),
