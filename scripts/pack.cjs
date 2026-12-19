@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
+const { profileFile } = require('./profile.cjs');
 const { name, version } = require('../package.json');
 const plugin = 'pl.local.duometer.sdPlugin';
 const manifest = require('../' + plugin + '/manifest.json');
@@ -18,6 +19,7 @@ const staged = path.join(temp, plugin);
 const files = [
   'LICENSE.txt',
   'manifest.json',
+  profileFile,
   'art.js',
   'budget.js',
   'meter.js',
@@ -39,7 +41,7 @@ const files = [
 ];
 fs.mkdirSync(path.join(staged, 'art'), { recursive: true });
 for (const f of files) {
-  if (!/^(art\/)?[a-zA-Z0-9@-]+\.(js|json|png|svg|txt)$/.test(f))
+  if (f !== profileFile && !/^(art\/)?[a-zA-Z0-9@-]+\.(js|json|png|svg|txt)$/.test(f))
     throw new Error('Invalid asset path');
   fs.copyFileSync(path.join(plugin, f), path.join(staged, f), fs.constants.COPYFILE_EXCL);
 }
@@ -50,12 +52,16 @@ execFileSync(
 );
 const built = path.join(temp, manifest.UUID + '.streamDeckPlugin');
 const file = name + '-' + version + '.streamDeckPlugin';
-const bytes = fs.readFileSync(built);
-fs.writeFileSync(path.join('dist', file), bytes);
-fs.writeFileSync(
-  'dist/SHA256SUMS.txt',
-  createHash('sha256').update(bytes).digest('hex') + '  ' + file + '\n',
-);
+const assets = [
+  [file, fs.readFileSync(built)],
+  [name + '-xl-' + version + '.streamDeckProfile', fs.readFileSync(path.join(staged, profileFile))],
+];
+let hashes = '';
+for (const [filename, bytes] of assets) {
+  fs.writeFileSync(path.join('dist', filename), bytes);
+  hashes += createHash('sha256').update(bytes).digest('hex') + '  ' + filename + '\n';
+}
+fs.writeFileSync('dist/SHA256SUMS.txt', hashes);
 fs.unlinkSync(built);
 for (const f of files) fs.unlinkSync(path.join(staged, f));
 fs.rmdirSync(path.join(staged, 'art'));

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 · 2026-12-19
+
+- Bundled an editable **AI Monitor XL** profile in the Windows and macOS installer. On first installation with a Stream Deck XL connected, choose **Install Profile(s)** to switch to the new layout.
+- Placed seven Codex keys in the first row and seven Claude Code keys in the second. The other 18 keys are free. All existing action identifiers are unchanged.
+- Added an optional standalone copy for upgrades and skipped prompts. Builds generate both copies from the same synthetic layout and verify the final installer on both platforms.
+
 ## 1.3.0 · 2026-12-19
 
 - Added macOS support to the same installer as Windows. All fourteen actions keep their UUIDs and the same token accounting, task timers and detail views.
