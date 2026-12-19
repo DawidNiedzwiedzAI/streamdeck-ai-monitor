@@ -113,8 +113,27 @@
       <span>Shared across local devices</span>
     </header>
     <main id="providers"></main>
+    <div id="account" hidden>
+      <section>
+        <strong id="summary"></strong
+        ><button style="flex: 0 0 118px" id="cycle">Next account</button>
+      </section>
+      <section>
+        Default profile label
+        <select id="label">
+          <option value="default">From plan</option>
+          <option value="personal">Personal</option>
+          <option value="work">Work</option>
+        </select>
+      </section>
+      <div id="web" hidden>
+        <label><input id="include" type="checkbox" />Include Personal · Free (web only)</label>
+      </div>
+      <small id="hint"></small>
+    </div>
     <p id="message" role="status">Connecting to Stream Deck…</p>
     <footer>
+      <button id="chat" hidden disabled>Open chat ↗</button>
       <button id="scan" disabled>Scan again</button
       ><button id="apply" disabled>Apply layout</button>
     </footer>

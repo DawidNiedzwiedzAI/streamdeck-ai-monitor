@@ -2,9 +2,9 @@
   "Name": "AI Monitor",
   "UUID": "com.dawidniedzwiedz.ai-monitor",
   "Author": "Dawid Niedzwiedz",
-  "Description": "Detect Codex, Claude Code and Gemini in Antigravity CLI. Monitor available limits, tasks, tokens and estimated API costs on Windows and macOS.",
+  "Description": "Switch local profiles for Codex, Claude Code and Gemini in Antigravity CLI. Track active tasks, usage limits, tokens and estimated API costs.",
   "URL": "https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor",
-  "Version": "1.9.0.0",
+  "Version": "1.10.0.0",
   "SDKVersion": 2,
   "Software": {
     "MinimumVersion": "7.1"
@@ -98,7 +98,7 @@
       "DontAutoSwitchWhenInstalled": false
     },
     {
-      "Name": "AI Monitor 15 Start",
+      "Name": "AI Monitor 15 Live",
       "DeviceType": 0,
       "Readonly": false,
       "AutoInstall": true,
@@ -264,9 +264,75 @@
       "Readonly": false,
       "AutoInstall": false,
       "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor Mini Live",
+      "DeviceType": 1,
+      "Readonly": false,
+      "AutoInstall": true,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor Plus Live",
+      "DeviceType": 7,
+      "Readonly": false,
+      "AutoInstall": true,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor Neo Live",
+      "DeviceType": 9,
+      "Readonly": false,
+      "AutoInstall": true,
+      "DontAutoSwitchWhenInstalled": false
     }
   ],
   "Actions": [
+    {
+      "UUID": "com.dawidniedzwiedz.ai-monitor.oaccount",
+      "Name": "Codex · Account",
+      "Icon": "art/account",
+      "Tooltip": "See the selected profile and its activity trail. Press to switch monitoring without changing your sign-in.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/oaccount-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.dawidniedzwiedz.ai-monitor.caccount",
+      "Name": "Claude · Account",
+      "Icon": "art/account",
+      "Tooltip": "See the selected profile and its activity trail. Press to switch monitoring without changing your sign-in.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/caccount-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.dawidniedzwiedz.ai-monitor.gaccount",
+      "Name": "Gemini · Account",
+      "Icon": "art/account",
+      "Tooltip": "See the selected profile and its activity trail. Press to switch monitoring without changing your sign-in.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/gaccount-key",
+          "ShowTitle": false
+        }
+      ]
+    },
     {
       "UUID": "com.dawidniedzwiedz.ai-monitor.scan",
       "Name": "Scan providers",
@@ -275,7 +341,12 @@
       "Controllers": ["Keypad"],
       "UserTitleEnabled": false,
       "SupportedInMultiActions": false,
-      "States": [{ "Image": "art/scan-key", "ShowTitle": false }]
+      "States": [
+        {
+          "Image": "art/scan-key",
+          "ShowTitle": false
+        }
+      ]
     },
     {
       "UUID": "com.dawidniedzwiedz.ai-monitor.setup",
@@ -492,7 +563,7 @@
       "UUID": "com.dawidniedzwiedz.ai-monitor.ccash",
       "Name": "Claude · Budget",
       "Icon": "art/cash",
-      "Tooltip": "Show monthly spend.",
+      "Tooltip": "Show monthly spend or the weekly balance when available.",
       "Controllers": ["Keypad"],
       "UserTitleEnabled": false,
       "SupportedInMultiActions": false,

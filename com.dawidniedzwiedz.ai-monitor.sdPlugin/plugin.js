@@ -1,5 +1,6 @@
 'use strict';
 const { createSetup, isLive } = require('./setup');
+const { accountId } = require('./accounts');
 const { catalog, providers } = require('./providers');
 const { Worker } = require('node:worker_threads');
 const kinds = new Set(require('./manifest.json').Actions.map((a) => a.UUID));
@@ -22,7 +23,15 @@ function run(args, getUsage, Socket = WebSocket, TaskWorker = Worker, getBudget,
   const ws = new Socket('ws://127.0.0.1:' + port);
   const keys = new Map();
   let pulse, timer;
-  const init = (read) => ({ read, busy: false, failed: false, misses: 0, next: 0, lastTry: 0 });
+  const init = (read, slot = 'default') => ({
+    read,
+    slot,
+    busy: false,
+    failed: false,
+    misses: 0,
+    next: 0,
+    lastTry: 0,
+  });
   const overrides = { o: getUsage, c: getBudget };
   const meters = Object.fromEntries(providers.map((p) => [p.id, init(overrides[p.id] || p.read)]));
   const provider = (k) => catalog.get(k.kind)?.provider;
@@ -32,9 +41,14 @@ function run(args, getUsage, Socket = WebSocket, TaskWorker = Worker, getBudget,
     reading = false,
     nextTask = 0;
   const task = Object.fromEntries(providers.map((p) => [p.id, {}]));
-  const activeProviders = () => [
-    ...new Set([...keys.values()].filter((k) => k.kind && !quota(k)).map(provider)),
-  ];
+  // Compact layouts may show only an account key and a quota. Share the
+  // existing task reader with the timer, without enabling token aggregation.
+  function taskProvider(k) {
+    if (k.kind && !quota(k)) return provider(k);
+    const id = accountId(k.action);
+    return id && setup.tracksAccount(id) ? id : null;
+  }
+  const activeProviders = () => [...new Set([...keys.values()].map(taskProvider).filter(Boolean))];
   const plugin = opt('pluginUUID');
   let devices = [];
   try {
@@ -47,7 +61,8 @@ function run(args, getUsage, Socket = WebSocket, TaskWorker = Worker, getBudget,
     detect,
     devices,
     change: rebind,
-    seed(id, data) {
+    seed(id, data, slot) {
+      if (meters[id] && meters[id].slot !== slot) meters[id] = init(meters[id].read, slot);
       const q = meters[id];
       if (q && !q.busy)
         Object.assign(q, {
@@ -59,30 +74,43 @@ function run(args, getUsage, Socket = WebSocket, TaskWorker = Worker, getBudget,
         });
     },
   });
-  function dropWorker() {
+  const bound = new Map();
+  function dropWorker(preserve = false) {
     const old = worker;
     worker = null;
     old?.terminate();
     reading = false;
     nextTask = 0;
-    for (const { id } of providers) task[id] = {};
+    if (!preserve) for (const { id } of providers) task[id] = {};
   }
   function rebind() {
     let changed = false;
+    const reset = new Set();
+    for (const { id } of providers) {
+      const slot = setup.profile(id);
+      const token = [slot, setup.blocked(id), setup.enabled(id)].join('/');
+      if (bound.get(id) !== token) {
+        bound.set(id, token);
+        task[id] = {};
+        reset.add(id);
+        if (meters[id].slot !== slot || setup.blocked(id) || !setup.enabled(id))
+          meters[id] = init(meters[id].read, slot);
+        changed = true;
+      }
+    }
     for (const key of keys.values()) {
       const kind = setup.resolve(key);
-      if (kind !== key.kind) {
+      if (kind !== key.kind || reset.has(provider(key))) {
         key.kind = kind;
         key.until = 0;
         changed = true;
       }
     }
-    for (const { id } of providers) if (!setup.enabled(id)) meters[id] = init(meters[id].read);
-    if (changed) dropWorker();
+    if (changed) dropWorker(true);
     if (keys.size) {
       update();
       paint();
-      if (changed) setImmediate(scan);
+      if (changed || !worker) setImmediate(scan);
     }
   }
   function scan() {
@@ -130,7 +158,11 @@ function run(args, getUsage, Socket = WebSocket, TaskWorker = Worker, getBudget,
       w.on('error', detach);
       w.on('exit', detach);
     }
+    const profiles = Object.fromEntries(
+      active.filter((id) => setup.profile(id) !== 'default').map((id) => [id, setup.profile(id)]),
+    );
     worker.postMessage({
+      ...(Object.keys(profiles).length ? { profiles } : {}),
       providers: active,
       tokenRows: [...keys.values()].filter(isTokens).map(provider),
     });
@@ -150,24 +182,39 @@ function run(args, getUsage, Socket = WebSocket, TaskWorker = Worker, getBudget,
       const detail = key.until > now;
       const second = detail && key.until - now <= 5000;
       const id =
+        key.device +
+        ':' +
         (key.kind ||
-          (isLive(key) && key.action !== 'scan'
+          (isLive(key) &&
+          key.action !== 'scan' &&
+          !accountId(key.action) &&
+          !setup.blocked(catalog.get(key.action)?.provider)
             ? 'dark'
             : 'status-' + key.action + (key.settings.turnPage ?? ''))) +
         detail +
         second;
       if (!cache.has(id)) {
         if (!key.kind) {
+          const t = task[accountId(key.action)];
+          const processing = t?.value?.state === 'active' && now - t.ok < 12000;
           cache.set(
             id,
-            'data:image/svg+xml;base64,' + Buffer.from(setup.status(key, now)).toString('base64'),
+            'data:image/svg+xml;base64,' +
+              Buffer.from(setup.status(key, now, processing)).toString('base64'),
           );
         } else {
           const p = provider(key),
             t = task[p],
             { data, busy, failed } = meters[p];
           const svg = quota(key)
-            ? render(key.kind, data, now, { detail, busy, error: failed })
+            ? render(key.kind, data, now, {
+                detail,
+                busy,
+                error: failed,
+                hasAccount: [...keys.values()].some(
+                  (k) => accountId(k.action) === p && k.device === key.device,
+                ),
+              })
             : render(key.kind, t?.value, now, { detail, second, from: t.from, changed: t.changed });
           cache.set(id, 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'));
         }
@@ -191,7 +238,9 @@ function run(args, getUsage, Socket = WebSocket, TaskWorker = Worker, getBudget,
     q.busy = true;
     paint();
     try {
-      q.data = await q.read();
+      const data = await q.read(q.slot);
+      if (q !== meters[p]) return;
+      q.data = data;
       q.failed = false;
       q.misses = 0;
       q.next = Math.min(q.data.reset + 1000, Date.now() + 300000);
@@ -249,16 +298,22 @@ function run(args, getUsage, Socket = WebSocket, TaskWorker = Worker, getBudget,
       }
       update();
       paint();
-      if (entry.kind && !quota(entry)) setImmediate(scan);
+      if (taskProvider(entry)) setImmediate(scan);
       setup.first();
       setup.notify();
     } else if (event === 'willDisappear') {
       keys.delete(context);
       setup.forget(context);
       if (!keys.size) stop();
-      else if (worker && !activeProviders().length) dropWorker();
+      else if (worker) {
+        const visible = activeProviders();
+        if (!visible.length) dropWorker();
+        else for (const { id } of providers) if (!visible.includes(id)) task[id] = {};
+      }
     } else if (event === 'keyDown' && keys.has(context)) {
       const key = keys.get(context);
+      if (accountId(key.action)) return void setup.changeAccount(key);
+      if (key.action === 'cleft' && setup.openChat(key)) return;
       if (key.action === 'scan') return void setup.scan(context);
       if (key.action === 'setup') return void setup.scan(context, true);
       if (!key.kind) return setup.changePage(key);

@@ -247,11 +247,18 @@ if (!isMainThread && !workerData?.discovery) {
   const readers = new Map(
     require('./providers').providers.map((p) => [p.id, module.exports[p.session]]),
   );
-  parentPort.on('message', ({ providers, tokenRows }) => {
+  parentPort.on('message', ({ providers, tokenRows, profiles }) => {
     for (const p of providers) {
       try {
         const read = readers.get(p);
-        parentPort.postMessage({ p, value: read(Date.now(), undefined, tokenRows.includes(p)) });
+        parentPort.postMessage({
+          p,
+          value: read(
+            Date.now(),
+            require('./accounts').taskDir(p, profiles?.[p]),
+            tokenRows.includes(p),
+          ),
+        });
       } catch {
         parentPort.postMessage({ p, error: true });
       }

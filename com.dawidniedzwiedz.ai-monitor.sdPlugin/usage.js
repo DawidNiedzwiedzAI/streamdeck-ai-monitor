@@ -53,15 +53,16 @@ function accountStatus(result) {
   if (typeof account?.type !== 'string') throw Error('ACCOUNT');
   return { signedIn: true, plan: account.planType };
 }
-const readWeekly = () => request(false);
-const codexAccount = () => request(true);
-async function request(account) {
+const readWeekly = (slot) => request(false, slot);
+const codexAccount = (slot) => request(true, slot);
+async function request(account, slot) {
   const exe = await findCodex();
   return new Promise((resolve, reject) => {
     const child = spawn(exe, ['app-server', '--listen', 'stdio://'], {
       windowsHide: true,
       stdio: ['pipe', 'pipe', 'ignore'],
       cwd: __dirname,
+      env: require('./accounts').environment('o', slot),
     });
     let done = false;
     const finish = (error, data) => {

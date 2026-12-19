@@ -76,8 +76,44 @@ async function inspect(preferences, history, registry = providers) {
     ),
   );
 }
+async function inspectProfiles(
+  preferences,
+  history,
+  registry = providers,
+  profiles = require('./accounts'),
+) {
+  // Extra roots are local opt-ins. Never infer accounts from chat history.
+  return Object.fromEntries(
+    await Promise.all(
+      registry.map(async (p) => {
+        if (preferences[p.id] === 'disabled') return [p.id, { login: 'disabled' }];
+        const records = await Promise.all(
+          profiles.availableSlots(p.id).map(async (slot) => {
+            const primary = slot === 'default';
+            let account;
+            if (!primary) {
+              try {
+                account = await p.account(slot);
+              } catch {
+                return;
+              }
+              if (!account?.signedIn) return;
+            }
+            const result = await probe(
+              { id: p.id, account: () => account || p.account(slot), read: () => p.read(slot) },
+              (now) => history[p.session](now, profiles.taskDir(p.id, slot)),
+            );
+            return { ...result, slot };
+          }),
+        );
+        const [main, ...extra] = records;
+        return [p.id, { ...main, extra: extra.filter(Boolean) }];
+      }),
+    ),
+  );
+}
 if (!isMainThread && workerData?.discovery) {
-  inspect(workerData.preferences, require('./sessions')).then((result) =>
+  inspectProfiles(workerData.preferences, require('./sessions')).then((result) =>
     parentPort.postMessage(result),
   );
 }
@@ -102,4 +138,4 @@ function discover(preferences) {
     });
   });
 }
-module.exports = { probe, inspect, discover };
+module.exports = { probe, inspect, inspectProfiles, discover };

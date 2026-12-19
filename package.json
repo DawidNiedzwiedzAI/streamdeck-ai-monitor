@@ -1,7 +1,7 @@
 {
   "name": "streamdeck-ai-monitor",
-  "version": "1.9.0",
-  "description": "Animated Codex, Claude Code and Gemini (Antigravity CLI) status keys for Elgato Stream Deck on Windows and macOS",
+  "version": "1.10.0",
+  "description": "Switch local Codex, Claude Code and Gemini profiles on Stream Deck and track active tasks, usage limits and estimated API costs on Windows and macOS",
   "private": true,
   "author": "Dawid Niedzwiedz",
   "repository": {
@@ -16,6 +16,7 @@
     "validate": "node scripts/profile.cjs && streamdeck validate com.dawidniedzwiedz.ai-monitor.sdPlugin --no-update-check",
     "assets": "node scripts/assets.cjs",
     "preview": "node scripts/preview.cjs",
+    "demo": "node scripts/demo.cjs",
     "check": "npm test && npm run validate && prettier --check .",
     "pack": "node scripts/profile.cjs && node scripts/pack.cjs && node scripts/verify-package.cjs",
     "format": "prettier --write ."

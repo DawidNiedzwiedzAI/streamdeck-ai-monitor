@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.0 · 2026-12-19
+
+- Added an Account key for each provider. Work comes first on startup. Press the key to monitor another configured local profile without changing the tool's sign-in. Scanning keeps a manual selection.
+- Added moving activity trails in each provider's colors. The trails use the task reader even on small layouts without a timer.
+- Added Live layouts for 15 keys, Mini, Plus and Neo. XL Live now has eight keys per provider and SCAN in row 4, column 2. A scan counts each detected provider once, even with a web shortcut selected.
+- Added weekly Claude Code allowance readings when available alongside support for monthly Enterprise budgets. The optional Claude Free shortcut opens a new chat in the browser's active session and hides the CLI readings.
+- Kept unknown plan names off the account key and separated readings when switching profiles.
+- **Upgrade** by installing the plugin and opening the new Live profile for your device. Import the matching `-start` file if needed. Older pages keep their assignments. [Setup](README.md#upgrading) · [Account guide](docs/accounts.md) · [Video](docs/demo.mp4)
+
 ## 1.9.0 · 2026-12-19
 
 - Added **AI Monitor XL Live**. Codex, Claude Code and Gemini light up in dedicated rows without moving shortcuts or switching profiles.

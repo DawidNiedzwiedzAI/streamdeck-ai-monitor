@@ -23,7 +23,7 @@ function makeRow(provider, send) {
     send({ command: 'modes', modes });
   };
   select.title =
-    'Automatic picks available keys. Enabled reserves seven. Disabled stops monitoring.';
+    'Automatic uses available readings. Enabled keeps metric keys active. Disabled stops monitoring.';
   const description = document.createElement('small');
   row.append(label, description);
   area.append(row, select);
@@ -50,6 +50,32 @@ function update(data, send) {
               .filter(Boolean)
               .join(' · ');
   }
+  const a = data.account;
+  byId('account').hidden = !a;
+  byId('providers').hidden = !!a;
+  byId('message').hidden = !!a;
+  if (a) {
+    byId('summary').textContent = data.scanning
+      ? 'Checking profiles…'
+      : a.role
+        ? [a.role, a.plan, a.count ? a.index + '/' + a.count : ''].filter(Boolean).join(' · ')
+        : 'No active profile';
+    byId('cycle').disabled = data.scanning || (!a.offline && !(a.count > 1));
+    byId('label').value = a.label;
+    byId('label').disabled = data.scanning;
+    byId('web').hidden = a.id !== 'c';
+    byId('include').checked = a.webFree;
+    byId('include').disabled = data.scanning;
+    byId('hint').textContent =
+      data.issue ||
+      (a.web
+        ? 'No web usage data. Chat uses the active browser account.'
+        : a.offline
+          ? 'Profile unavailable. Switch or scan again.'
+          : 'Switching changes monitoring only. Your sign-in stays active.');
+  }
+  byId('chat').hidden = !data.canOpenChat;
+  byId('chat').disabled = !data.canOpenChat;
   byId('scan').disabled = data.scanning;
   byId('apply').hidden = data.live;
   byId('apply').disabled = data.live || data.scanning || data.count === null || !data.supported;
@@ -87,6 +113,10 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, info, actionInfo) => 
     byId('message').textContent = 'Connection closed. Select this key again.';
     for (const input of document.querySelectorAll('button,select')) input.disabled = true;
   };
+  byId('label').onchange = () => send({ command: 'label', value: byId('label').value });
+  byId('cycle').onclick = () => send({ command: 'nextAccount' });
+  byId('include').onchange = () => send({ command: 'webFree', value: byId('include').checked });
+  byId('chat').onclick = () => send({ command: 'openChat' });
   byId('scan').onclick = () => send({ command: 'scan' });
   byId('apply').onclick = () => send({ command: 'apply' });
 };

@@ -52,12 +52,32 @@ function nextMonth(now) {
 }
 function decode(result, now = Date.now()) {
   const rates = result?.rate_limits;
-  if (result?.subscription_type && String(result.subscription_type).toLowerCase() !== 'enterprise')
-    throw Error('PLAN');
   if (!rates || result.rate_limits_available === false) throw Error('NO_DATA');
+  const plan = String(result.subscription_type || '').toLowerCase();
+  // CLI releases may supply a timestamp as ISO text or Unix seconds.
+  const seven = rates.seven_day;
+  const usedPercent = seven?.utilization ?? seven?.used_percentage;
+  const stamp = seven?.resets_at;
+  const ends = typeof stamp === 'number' ? stamp * 1000 : Date.parse(stamp);
+  const weekly =
+    Number.isFinite(usedPercent) &&
+    usedPercent >= 0 &&
+    usedPercent <= 100 &&
+    ends > now &&
+    ends <= now + 8 * 86400000
+      ? { weekly: true, left: 100 - usedPercent, reset: ends, readAt: now }
+      : null;
+  if (plan && plan !== 'enterprise') {
+    if (weekly && plan !== 'free') return weekly;
+    throw Error('PLAN');
+  }
+  if (!plan && weekly) return weekly;
   const extra = rates.extra_usage,
     spend = rates.spend;
-  if (extra?.is_enabled === false || spend?.enabled === false) throw Error('DISABLED');
+  if (extra?.is_enabled === false || spend?.enabled === false) {
+    if (weekly) return weekly;
+    throw Error('DISABLED');
+  }
   let used, limit;
   if (extra?.currency === 'USD' && extra.decimal_places === 2 && extra.monthly_limit != null) {
     used = extra.used_credits;
@@ -71,8 +91,10 @@ function decode(result, now = Date.now()) {
     used = spend.used.amount_minor;
     limit = spend.limit.amount_minor;
   }
-  if (!Number.isSafeInteger(limit) || limit <= 0 || !Number.isSafeInteger(used) || used < 0)
+  if (!Number.isSafeInteger(limit) || limit <= 0 || !Number.isSafeInteger(used) || used < 0) {
+    if (weekly) return weekly;
     throw Error('NO_LIMIT');
+  }
   const remaining = Math.max(0, limit - used);
   return {
     remaining,
@@ -86,7 +108,7 @@ function decode(result, now = Date.now()) {
 
 // The official Anthropic binary owns authentication. The only request is get_usage.
 // No prompts, keys, or network endpoints are needed by this adapter.
-async function readMonthly() {
+async function readMonthly(slot) {
   const binary = await verifiedBinary();
   return new Promise((resolve, reject) => {
     const args = [
@@ -107,6 +129,7 @@ async function readMonthly() {
       stdio: ['pipe', 'pipe', 'ignore'],
       windowsHide: true,
       cwd: __dirname,
+      env: require('./accounts').environment('c', slot),
     });
     let done = false;
     const timer = setTimeout(() => finish(Error('TIMEOUT')), 27000);
@@ -158,10 +181,11 @@ function accountStatus(stdout) {
   if (typeof data.loggedIn !== 'boolean') throw Error('ACCOUNT');
   return { signedIn: data.loggedIn, plan: data.subscriptionType };
 }
-async function claudeAccount() {
+async function claudeAccount(slot) {
   const binary = await verifiedBinary();
   const result = await execute(binary, ['auth', 'status', '--json'], {
     cwd: __dirname,
+    env: require('./accounts').environment('c', slot),
     windowsHide: true,
     timeout: 14000,
     maxBuffer: 65536,

@@ -141,6 +141,8 @@ function tile(key, d, now) {
 }
 const { renderTokens } = require('./token-art');
 function render(kind, d, now, opts = {}) {
+  const id = require('./accounts').accountId(kind);
+  if (id) return require('./account-art').accountFace(id, d, now);
   if (kind === 'scan') return radar(now, opts);
   if (kind === 'setup' || kind === 'slot') return statusImage(undefined, undefined, now);
   const { role, group } = catalog.get(kind);

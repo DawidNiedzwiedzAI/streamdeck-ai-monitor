@@ -34,7 +34,7 @@ Write-Output 'OK'`;
   if (result.stdout.trim() !== 'OK') throw Error('SIGNATURE');
   return file;
 }
-async function invoke(args) {
+async function invoke(args, slot) {
   let binary;
   if (process.platform === 'darwin') binary = await require('./macos').macBinary('gemini');
   else if (process.platform === 'win32') binary = await windowsBinary();
@@ -44,12 +44,12 @@ async function invoke(args) {
     windowsHide: true,
     timeout: 23000,
     maxBuffer: 262144,
-    env: { ...process.env, AGY_CLI_DISABLE_AUTO_UPDATE: 'true' },
+    env: { ...require('./accounts').environment('g', slot), AGY_CLI_DISABLE_AUTO_UPDATE: 'true' },
   });
 }
-async function geminiAccount() {
+async function geminiAccount(slot) {
   try {
-    await invoke(['login', '--status']);
+    await invoke(['login', '--status'], slot);
     return { signedIn: true };
   } catch (e) {
     if (e.code === 1 && /not signed in/i.test(e.stderr || e.stdout || ''))
@@ -77,8 +77,8 @@ function weekly(d, now = Date.now()) {
   }
   throw Error('NO_WEEK');
 }
-async function readGemini() {
-  const { stdout } = await invoke(['usage', '--json']);
+async function readGemini(slot) {
+  const { stdout } = await invoke(['usage', '--json'], slot);
   return weekly(JSON.parse(stdout));
 }
 

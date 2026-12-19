@@ -26,6 +26,25 @@ const layouts = {
     ],
   },
 };
+for (const [family, type, model] of [
+  ['mini', 1, '20GAI9901'],
+  ['plus', 7, '20GBD9901'],
+  ['neo', 9, '20GBJ9901'],
+]) {
+  const name = manifest.Profiles.find((p) => p.DeviceType === type && p.AutoInstall).Name;
+  layouts[family + '-start'] = {
+    name,
+    model,
+    type,
+    size: 0,
+    live: true,
+    fallback: 'tokens',
+    rows: [
+      providers.map((p) => p.id + 'account'),
+      [...providers.map((p) => p.allowance[0]), ...(type === 1 ? [] : ['scan'])],
+    ],
+  };
+}
 // Use a single template per capacity, independent of provider identity.
 for (const [family, type] of [
   ['xl', 2],
@@ -36,14 +55,27 @@ for (const [family, type] of [
   )) {
     const size = entry.AutoInstall ? 0 : Number(entry.Name.split(' ').pop());
     const model = layouts[family].model;
-    if (type === 2 && entry.AutoInstall) {
-      layouts['xl-start'] = {
+    if (entry.AutoInstall) {
+      layouts[family + '-start'] = {
         name: entry.Name,
         model,
         type,
         size: 0,
         live: true,
-        rows: [...providers.map((p) => [...p.allowance, ...p.tasks]), [null, null, null, 'scan']],
+        fallback: type === 0 ? 'time' : null,
+        rows:
+          type === 2
+            ? [
+                ...providers.map((p) => [p.id + 'account', ...p.allowance, ...p.tasks]),
+                [null, 'scan'],
+              ]
+            : providers.map((p, i) => [
+                p.id + 'account',
+                p.allowance[0],
+                p.tasks[0],
+                p.tasks[3],
+                i === 2 ? 'scan' : null,
+              ]),
       };
       continue;
     }
@@ -83,7 +115,7 @@ function identifier(layout, label) {
 async function buildProfile(layout) {
   const { rows, name, model, size, type, live } = layouts[layout];
   // Give Live a distinct ID so importing it never overwrites a customized 1.x Start page.
-  const id = (label) => identifier(live ? 'xl-live' : layout, label);
+  const id = (label) => identifier(live ? layout + '-accounts' : layout, label);
   const { Name, UUID, Version } = manifest;
   const pages = [{}];
   function add(page, position, key, label, settings) {
@@ -127,7 +159,16 @@ async function buildProfile(layout) {
             x + ',' + y,
             key,
             key,
-            key === 'setup' ? { starter: type } : live && key !== 'scan' ? { live: true } : {},
+            key === 'setup'
+              ? { starter: type }
+              : live && key !== 'scan'
+                ? {
+                    live: true,
+                    ...(layouts[layout].fallback && providers.some((p) => p.allowance[0] === key)
+                      ? { fallback: layouts[layout].fallback }
+                      : {}),
+                  }
+                : {},
           );
       }
   }

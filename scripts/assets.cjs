@@ -63,6 +63,10 @@ icon(
   '<g stroke="#fff" stroke-width="2.1" fill="none" stroke-linecap="round"><ellipse cx="14" cy="7" rx="10" ry="4"/><path d="M4 7v14a10 4 0 0 0 20 0V7 M4 14a10 4 0 0 0 20 0"/></g>',
   20,
 );
+icon(
+  'account',
+  '<g stroke="white" fill="none" stroke-width="2.1"><circle cx="14" cy="8" r="5"/><path d="M4 25a10 9 0 0 1 20 0Z"/></g>',
+);
 for (const act of require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/manifest.json').Actions) {
   const k = act.UUID.split('.').pop();
   fs.writeFileSync(path.join(dir, k + '-key.svg'), render(k, null, 0));

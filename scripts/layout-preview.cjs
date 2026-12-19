@@ -1,158 +1,236 @@
 'use strict';
-// Draw documentation from the same layout templates and key renderer as the installer.
+// Draw fictional examples with the shipping profile templates and SVG renderers.
+// This module never runs discovery, starts a provider or reads a user profile.
 const { Resvg } = require('@resvg/resvg-js');
-const fs = require('node:fs');
+const { join } = require('node:path');
+const { existsSync } = require('node:fs');
 const { layouts } = require('./profile.cjs');
 const dir = '../com.dawidniedzwiedz.ai-monitor.sdPlugin/';
-const { catalog, selectKeys, modes } = require(dir + 'providers');
-const { ordered, target } = require(dir + 'setup');
 const { render } = require(dir + 'art');
-module.exports = function diagrams({ o, c, g, usage, usd, weekly, start }) {
-  const w = 1480;
-  const face = 'Arial, sans-serif';
-  const write = (x, y, s, size = 25, color = '#aebfd2', weight = 400) =>
-    '<text x="' +
-    x +
-    '" y="' +
-    y +
-    '" font-family="' +
-    face +
-    '" font-size="' +
-    size +
-    '" fill="' +
-    color +
-    '" font-weight="' +
-    weight +
-    '">' +
-    s +
-    '</text>';
-  const rect = (x, y, width, height, r, fill, stroke = fill) =>
-    '<rect x="' +
-    x +
-    '" y="' +
-    y +
-    '" width="' +
-    width +
-    '" height="' +
-    height +
-    '" rx="' +
-    r +
-    '" fill="' +
-    fill +
-    '" stroke="' +
-    stroke +
-    '" stroke-width="2"/>';
-  const img = (file, h, body) => {
-    const raw =
-      '<svg xmlns="http://www.w3.org/2000/svg" width="' +
-      w +
-      '" height="' +
-      h +
-      '" viewBox="0 0 ' +
-      w +
-      ' ' +
-      h +
-      '"><rect width="100%" height="100%" fill="#0c121c"/>' +
-      body +
-      '</svg>';
-    fs.writeFileSync(
-      'docs/' + file + '.png',
-      new Resvg(raw, { font: { loadSystemFonts: true, defaultFontFamily: 'Arial' } })
-        .render()
-        .asPng(),
-    );
-  };
+const { catalog } = require(dir + 'providers');
+const { accountId } = require(dir + 'accounts');
+const { openChat, freeNotice } = require(dir + 'account-art');
+const { claudeRate, geminiRate, codexRate, counter, add } = require(dir + 'pricing');
+const { version } = require('../package.json');
+const start = Date.UTC(2030, 3, 17, 12);
+const files =
+  process.platform === 'win32'
+    ? ['segoeui.ttf', 'segoeuib.ttf', 'arial.ttf', 'arialbd.ttf']
+        .map((name) => join(process.env.SystemRoot, 'Fonts', name))
+        .filter(existsSync)
+    : [];
+const family = files.length ? 'Segoe UI' : 'Arial';
+const font = { loadSystemFonts: !files.length, fontFiles: files, defaultFontFamily: family };
+const blue = '#74d6ff',
+  orange = '#ffab76',
+  green = '#53e9bd';
+const profiles = {
+  o: { role: 'Personal', plan: 'Pro', index: 1, count: 1 },
+  c: { role: 'Work', plan: 'Enterprise', index: 1, count: 2 },
+  g: { role: 'Personal', index: 1, count: 1 },
+  pro: { role: 'Personal', plan: 'Pro', index: 2, count: 2 },
+  free: { role: 'Personal', web: true, index: 2, count: 2 },
+};
+const limits = {
+  o: { left: 75, reset: start + 372600000, readAt: start },
+  c: {
+    left: 36,
+    used: 6400,
+    remaining: 3600,
+    limit: 10000,
+    reset: Date.UTC(2030, 4, 1),
+    readAt: start,
+  },
+  g: { left: 82, reset: start + 194400000, readAt: start },
+  pro: { weekly: true, left: 68, reset: start + 296400000, readAt: start },
+};
+function calls(n, agents, sample) {
+  const value = counter();
+  for (let i = 0; i < n; i++) add(value, sample);
+  value.agents = agents;
+  return value;
+}
+const tasks = {
+  o: {
+    model: 'gpt-5.4',
+    effort: 'xhigh',
+    duration: 245000,
+    tokens: calls(
+      14,
+      2,
+      codexRate('gpt-5.4', { input_tokens: 88000, cached_input_tokens: 73000, output_tokens: 600 }),
+    ),
+  },
+  c: {
+    model: 'claude-sonnet-5-5',
+    effort: 'medium',
+    duration: 192000,
+    tokens: calls(
+      8,
+      1,
+      claudeRate('claude-sonnet-5-5', {
+        input_tokens: 5000,
+        cache_read_input_tokens: 37500,
+        cache_creation_input_tokens: 1500,
+        output_tokens: 825,
+      }),
+    ),
+  },
+  pro: {
+    model: 'claude-opus-5-5',
+    effort: 'high',
+    duration: 46000,
+    tokens: calls(
+      3,
+      0,
+      claudeRate('claude-opus-5-5', {
+        input_tokens: 4200,
+        cache_read_input_tokens: 12500,
+        output_tokens: 925,
+      }),
+    ),
+  },
+  g: {
+    model: 'gemini-helium',
+    effort: 'high',
+    duration: 67000,
+    tokens: {
+      ...geminiRate('gemini-helium', {
+        input_tokens: 55100,
+        output_tokens: 3100,
+        cache_read_tokens: 12000,
+      }),
+      calls: 3,
+    },
+  },
+};
+function key(kind, opts, layout) {
+  if (!kind) return '';
+  const { now = start, active = 'o', claude = 'c', gemini = true, scan = {}, detail = {} } = opts;
+  if (kind === 'scan') return render(kind, null, now, scan);
+  const account = accountId(kind),
+    id = account || catalog.get(kind).provider;
+  if (!gemini && id === 'g') return '';
+  const source = id === 'c' ? claude : id;
+  const processing = source !== 'free' && active.includes(id);
+  if (account) return render(kind, { ...profiles[source], processing }, now);
+  if (source === 'free')
+    return kind === 'cleft'
+      ? openChat(now)
+      : kind === 'ccash' || (kind === 'cmodel' && layout === 'classic')
+        ? freeNotice()
+        : '';
+  const task = tasks[source];
+  const elapsed = opts.elapsed?.[id] ?? 0;
+  const value =
+    catalog.get(kind).group === 'allowance'
+      ? limits[source]
+      : {
+          ...task,
+          state: processing ? 'active' : 'done',
+          start: start - task.duration,
+          duration: task.duration + elapsed,
+        };
+  return render(kind, value, now, { hasAccount: true, ...detail[kind] });
+}
+function label(x, y, text, size, color = '#f2f6ff', weight = 400, anchor = 'start') {
+  return `<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}">${text}</text>`;
+}
+function box(x, y, w, h, r, fill, stroke = fill, sw = 0) {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+}
+function surface(w, h, draw) {
   let serial = 0;
-  function key(kind, x, y, width) {
-    if (!kind) return rect(x, y, width, width, width / 7, '#0e1621', '#283748');
-    const { provider, group } = catalog.get(kind) || {};
-    const data =
-      group === 'allowance' ? { o: usage, c: usd, g: weekly }[provider] : { o, c, g }[provider];
-    const id = 'img' + ++serial;
-    const inner = render(kind, data, start)
+  function tile(x, y, kind, opts, layout) {
+    const prefix = 'k' + ++serial + '_';
+    const face = key(kind, opts, layout)
       .replace(/<svg[^>]*>|<\/svg>/g, '')
-      .replaceAll('id="', 'id="' + id)
-      .replaceAll('url(#', 'url(#' + id);
+      .replaceAll('id="', 'id="' + prefix)
+      .replaceAll('url(#', 'url(#' + prefix);
+    const mark = opts.focus === kind && kind && opts.focus;
     return (
-      '<g transform="translate(' +
-      x +
-      ' ' +
-      y +
-      ') scale(' +
-      width / 144 +
-      ')"><defs><clipPath id="' +
-      id +
-      'mask"><rect width="144" height="144" rx="18"/></clipPath></defs><g clip-path="url(#' +
-      id +
-      'mask)">' +
-      inner +
+      `<g transform="translate(${x} ${y})">` +
+      box(-6, -6, 156, 156, 23, '#080b12', mark ? '#f8fafc' : '#3d4758', mark ? 4 : 1.75) +
+      '<g clip-path="url(#key)">' +
+      box(0, 0, 144, 144, 16, '#090c12') +
+      face +
       '</g></g>'
     );
   }
-  function grid(type, status, x, y, size, rows) {
-    const list = ordered(selectKeys(status, modes()));
-    const layout = Object.values(layouts).find((l) => l.name === target(type, list.length));
-    let body = '',
-      slot = 0;
-    for (let j = 0; j < rows; j++)
-      for (let i = 0; i < (type === 2 ? 8 : 5); i++) {
-        const item = layout.rows[j]?.[i];
-        body += key(
-          item === 'slot' ? list[slot++] : item,
-          x + i * (size + 14),
-          y + j * (size + 14),
-          size,
-        );
-      }
-    return body;
+  function board(layout, x, y, width, opts = {}, rowOnly = false) {
+    const { rows } = layouts[layout + '-start'];
+    const grid = rowOnly ? [rows[1]] : rows;
+    const cols = Math.max(...grid.map((row) => row.length)),
+      n = grid.length;
+    const size = cols * 166 + 26;
+    let result =
+      `<g transform="translate(${x} ${y}) scale(${width / size})">` +
+      box(0, 0, size, n * 166 + 26, 32, '#1c2432', '#475367', 2);
+    for (const [iy, row] of grid.entries())
+      for (let ix = 0; ix < cols; ix++)
+        result += tile(24 + ix * 166, 24 + iy * 166, row[ix], opts, layout);
+    return result + '</g>';
   }
-  const both = { tasks: true, allowance: true };
-  const full = { o: both, c: both };
-  const blue = '#74d6ff',
-    orange = '#ffb075',
-    mint = '#87e4c3';
-  let body =
-    key('scan', 42, 32, 90) +
-    write(160, 68, 'XL Live', 42, '#f5f8ff', 700) +
-    write(160, 107, 'Tap SCAN after adding a provider. The other rows stay in place.', 27);
-  body +=
-    write(1182, 67, 'STREAM DECK XL', 25, blue, 700) + write(1182, 105, 'Individual rows', 24);
-  const examples = [
-    ['Codex only', 'Tasks and weekly limit', blue, { o: both }, 7],
-    ['Claude Code only', 'Tasks and monthly budget', orange, { c: both }, 7],
-    ['Gemini only', 'Antigravity CLI · weekly limit', mint, { g: both }, 7],
-    ['All three providers', 'Tasks and limits', mint, { ...full, g: both }, 21],
-  ];
-  let y = 152;
-  for (const [title, subtitle, color, data, n] of examples) {
-    const rows = n === 21 ? 3 : 1,
-      h = rows * 124 + 36,
-      cy = y + h / 2;
-    body += rect(30, y, 1420, h, 19, '#162131');
-    body +=
-      write(58, cy - 30, n + ' KEYS', 21, color, 700) +
-      write(58, cy + 10, title, 33, '#f6f9ff', 700) +
-      write(58, cy + 46, subtitle, 24);
-    body += grid(2, data, 462, y + 25, 110, rows);
-    y += h + 16;
-  }
-  body += write(
-    44,
-    y + 27,
-    'Example readings   /   Dark rows are reserved. The eighth column stays free.',
-    23,
+  const body = draw(board);
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><clipPath id="key"><rect width="144" height="144" rx="16"/></clipPath><linearGradient id="stage" x2="1" y2="1"><stop stop-color="#131f32"/><stop offset="1" stop-color="#080c14"/></linearGradient></defs>` +
+    box(0, 0, w, h, 0, 'url(#stage)') +
+    body +
+    '</svg>';
+  return new Resvg(svg, { font }).render();
+}
+function xl(opts = {}, width = 1386) {
+  return surface(width, Math.round(((width - 32) * 690) / 1354) + 32, (b) =>
+    b('xl', 16, 16, width - 32, opts),
   );
-  img('auto-setup', y + 60, body);
-  const classic =
-    write(52, 79, '15-key Stream Deck', 44, '#ffffff', 700) +
-    write(52, 127, 'Codex + Claude Code  /  14 keys', 30, mint, 700) +
-    write(52, 211, 'First row', 25, blue, 700) +
-    write(52, 249, 'Codex', 32, '#ffffff', 700) +
-    write(52, 311, 'Second row', 25, orange, 700) +
-    write(52, 349, 'Claude Code', 32, '#ffffff', 700) +
-    write(52, 411, 'Bottom row', 25, mint, 700) +
-    write(52, 449, 'One free key in the center', 28, '#ffffff', 700) +
-    write(52, 527, 'Example data', 21) +
-    grid(0, full, 580, 44, 158, 3);
-  img('classic-layout', 590, classic);
-};
+}
+function compact(b, opts) {
+  return (
+    label(72, 282, '15 keys', 33, blue, 700) +
+    b('classic', 72, 315, 738, opts) +
+    label(902, 282, 'Plus and Neo', 33, green, 700) +
+    b('plus', 902, 315, 575, opts) +
+    label(902, 695, 'Mini', 33, orange, 700) +
+    label(902, 735, 'Scan again in', 23, '#c7d4e5') +
+    label(902, 770, 'the inspector', 23, '#c7d4e5') +
+    b('mini', 1157, 634, 320, opts)
+  );
+}
+function heading(title, body, chapter = '') {
+  let s = '';
+  for (const [i, c] of [blue, orange, green].entries())
+    s += box(74 + i * 13, 42 - i * 4, 8, 18 + i * 4, 4, c);
+  return (
+    s +
+    label(124, 60, 'AI Monitor   /   Stream Deck', 27, '#ebf2ff', 700) +
+    label(
+      1525,
+      59,
+      (chapter ? chapter + '     /     ' : '') + 'v' + version + '     /     Sample data',
+      24,
+      '#b3c5da',
+      400,
+      'end',
+    ) +
+    label(70, 139, title, 58, '#f8fbff', 700) +
+    label(74, 192, body, 31, '#c4d2e6')
+  );
+}
+function accounts(b, opts) {
+  const examples = [
+    ['c', 'Work   /   1 of 2', 'Enterprise budget in USD'],
+    ['pro', 'Personal   /   2 of 2', 'Weekly quota when reported'],
+    ['free', 'Free web shortcut', 'An alternative to Personal CLI'],
+  ];
+  return examples
+    .map(([claude, title, caption], i) => {
+      const y = 242 + i * 211;
+      return (
+        label(75, y + 65, title, 33, [orange, blue, green][i], 700) +
+        label(75, y + 110, caption, 24, '#c2cfe0') +
+        b('xl', 480, y, 1040, { ...opts, active: '', claude }, true)
+      );
+    })
+    .join('');
+}
+module.exports = { start, surface, xl, heading, accounts, compact, label, box };

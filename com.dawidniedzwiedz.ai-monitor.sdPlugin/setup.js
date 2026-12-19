@@ -1,4 +1,6 @@
 'use strict';
+const { accountId, preferences } = require('./accounts');
+const { accountFace, unavailable, openChat: chatFace, freeNotice } = require('./account-art');
 const { catalog, providers, modes, selectKeys } = require('./providers');
 const manifest = require('./manifest.json');
 const { discover } = require('./discovery');
@@ -46,7 +48,12 @@ function saved(input) {
     )
       layouts[size] = list;
   }
-  return { modes: modes(input?.modes), layouts, configured: input?.configured === true };
+  return {
+    modes: modes(input?.modes),
+    layouts,
+    configured: input?.configured === true,
+    profiles: preferences(input?.profiles),
+  };
 }
 function ordered(keys) {
   // On XL, keep a complete seven-key row together even when the other row is shorter.
@@ -55,19 +62,31 @@ function ordered(keys) {
 }
 // Live uses one fixed position per metric. Never pack a row into an absent provider's space.
 function isLive(k) {
-  return k.action === 'scan' || (k.settings.live === true && catalog.has(k.action));
+  return (
+    !!accountId(k.action) ||
+    k.action === 'scan' ||
+    (k.settings.live === true && catalog.has(k.action))
+  );
 }
 function liveKeys(report, preferences, previous = new Set()) {
   const available = new Set();
   for (const p of providers) {
     const state = report?.[p.id],
       mode = preferences[p.id];
-    if (mode === 'disabled' || (mode !== 'enabled' && state?.login === 'signed out')) continue;
+    if (
+      state?.web ||
+      state?.offline ||
+      mode === 'disabled' ||
+      (mode !== 'enabled' && state?.login === 'signed out')
+    )
+      continue;
     const keep = mode === 'enabled' || state?.allowance;
     // A verified allowance can precede the first transcript. Start the task reader
     // now so the first local response appears without another discovery pass.
     for (const key of p.allowance) if (keep || previous.has(key)) available.add(key);
-    for (const key of p.tasks) if (keep || state?.tasks || previous.has(key)) available.add(key);
+    for (const key of p.tasks)
+      if (keep || state?.tasks || state?.login === 'signed in' || previous.has(key))
+        available.add(key);
   }
   return available;
 }
@@ -79,6 +98,52 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
     issue = '',
     revision = 0;
   const inspectors = new Set();
+  const accounts = require('./roster').roster();
+  const profile = (id) => accounts.source(id);
+  const blocked = (id) => accounts.blocked(id);
+  function account(k) {
+    const id = accountId(k.action);
+    if (!id || !config || config.modes[id] === 'disabled') return null;
+    return accounts.view(id, config.profiles);
+  }
+  function webActive() {
+    return !!(
+      config?.profiles.webFree &&
+      config.modes.c !== 'disabled' &&
+      accounts.current('c')?.web
+    );
+  }
+  function canOpenChat(k) {
+    return webActive() && (k.action === 'cleft' || k.action === 'caccount');
+  }
+  let nextChat = 0;
+  function openChat(k) {
+    if (!canOpenChat(k)) return false;
+    const now = Date.now();
+    if (now >= nextChat) {
+      nextChat = now + 1200;
+      // Only a user action can launch this fixed destination. No identity in the URL.
+      send({ event: 'openUrl', payload: { url: 'https://claude.ai/new' } });
+    }
+    return true;
+  }
+  function changeAccount(k) {
+    const id = accountId(k.action);
+    if (!report || scanning || !account(k)) return;
+    const item = accounts.cycle(id, config.profiles);
+    if (!item) {
+      k.until = Date.now() + 2200;
+      change();
+      return;
+    }
+    report[id] = item;
+    const keep = new Set([...active].filter((kind) => catalog.get(kind).provider !== id));
+    active = liveKeys(report, config.modes, keep);
+    resultUntil = 0;
+    persist();
+    change();
+    notify();
+  }
   let started = false,
     active = new Set(),
     resultUntil = 0,
@@ -87,7 +152,16 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
   const typeOf = (k) => types.get(k.device) ?? k.settings.starter;
   function resolve(k) {
     if (!config || k.action === 'setup' || k.action === 'scan') return null;
-    if (isLive(k)) return active.has(k.action) ? k.action : null;
+    if (isLive(k)) {
+      if (blocked(catalog.get(k.action)?.provider)) return null;
+      if (active.has(k.action)) return k.action;
+      const info = catalog.get(k.action);
+      if (info?.role === 'remaining' && ['time', 'tokens'].includes(k.settings.fallback)) {
+        const kind = info.provider + k.settings.fallback;
+        if (active.has(kind)) return kind;
+      }
+      return null;
+    }
     const { size, slot } = k.settings;
     const kind =
       k.action === 'slot'
@@ -96,7 +170,15 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
           : null
         : k.action;
     const info = catalog.get(kind);
-    return info && config.modes[info.provider] !== 'disabled' ? kind : null;
+    if (
+      info &&
+      config.profiles.selected[info.provider] !== 'default' &&
+      !accounts.current(info.provider)
+    )
+      return null;
+    return info && !blocked(info.provider) && config.modes[info.provider] !== 'disabled'
+      ? kind
+      : null;
   }
   function changePage(k) {
     const { size, turnPage } = k.settings;
@@ -114,13 +196,36 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
       payload: { profile: target(0, size), page: turnPage },
     });
   }
-  function status(k, now) {
+  function status(k, now, processing = false) {
     if (k.action === 'scan')
       return radar(now, {
         busy: scanning,
         error: !!issue,
         found: now < resultUntil ? found : undefined,
       });
+    const selected = account(k);
+    if (selected) {
+      selected.processing = processing;
+      return accountFace(accountId(k.action), selected, now, k.until > now);
+    }
+    const info = catalog.get(k.action);
+    if (info && blocked(info.provider) && config?.modes[info.provider] !== 'disabled') {
+      if (info.provider === 'c' && webActive()) {
+        if (k.action === 'cleft') return chatFace(now);
+        if (
+          k.action === 'ccash' ||
+          (typeOf(k) === 0 &&
+            k.action === 'cmodel' &&
+            k.settings.live === true &&
+            ![...keys.values()].some(
+              (entry) => entry.action === 'ccash' && entry.device === k.device,
+            ))
+        )
+          return freeNotice();
+        return dark;
+      }
+      return info.role === 'remaining' ? unavailable(info.provider) : dark;
+    }
     if (isLive(k)) return dark;
     if (k.action === 'slot' && [0, 1].includes(k.settings.turnPage))
       return statusImage(
@@ -148,16 +253,30 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
       if (!k) continue;
       const supported = !!k.device && !!target(typeOf(k), selected.length, selected);
       const live = liveVisible();
+      const id = accountId(k.action);
       send({
         event: 'sendToPropertyInspector',
         context,
         action: manifest.UUID + '.' + k.action,
         payload: {
           scanning,
+          canOpenChat: canOpenChat(k),
+          account: id
+            ? {
+                id,
+                ...account(k),
+                label: config.profiles.labels[id],
+                webFree: config.profiles.webFree,
+              }
+            : null,
           issue,
           supported,
           live,
-          count: report ? (live ? active.size : selected.length) : null,
+          count: report
+            ? live
+              ? new Set([...keys.values()].map(resolve).filter(Boolean)).size
+              : selected.length
+            : null,
           providers: providers.map(({ id, name }) => {
             const data = report?.[id];
             return {
@@ -204,20 +323,25 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
     try {
       const data = await detect({ ...config.modes });
       if (ticket !== revision) return;
-      report = data;
-      active = liveKeys(report, config.modes, active);
-      found = providers.filter(
-        (p) =>
-          config.modes[p.id] !== 'disabled' && (report[p.id]?.allowance || report[p.id]?.tasks),
-      ).length;
+      const old = Object.fromEntries(providers.map((p) => [p.id, profile(p.id)]));
+      report = accounts.load(data, config.profiles, config.modes);
+      const keep = new Set(
+        [...active].filter((k) => {
+          const id = catalog.get(k).provider;
+          return old[id] === profile(id);
+        }),
+      );
+      active = liveKeys(report, config.modes, keep);
+      // Count detected providers once, even if a web shortcut is currently selected.
+      found = providers.filter(({ id }) => accounts.entries(id).some((entry) => !entry.web)).length;
       resultUntil = Date.now() + 5000;
       for (const [id, value] of Object.entries(report)) {
-        if (value.reading) seed(id, value.reading);
-        delete value.reading;
+        if (value.reading) seed(id, value.reading, profile(id));
+        for (const row of accounts.entries(id)) delete row.reading;
       }
     } catch {
       if (ticket !== revision) return;
-      report = null;
+      // A failed refresh must not disable switching between known profiles.
       issue = 'Scan failed. Try again.';
     }
     if (ticket !== revision) return;
@@ -228,10 +352,16 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
   }
   function first() {
     if (!config || scanning) return;
-    if (liveVisible()) {
+    const candidate = [...keys].find(
+      ([, k]) =>
+        isLive(k) ||
+        (catalog.has(k.action) &&
+          config.profiles.selected[catalog.get(k.action).provider] !== 'default'),
+    );
+    if (candidate) {
       if (!started) {
         started = true;
-        if (!report) scan([...keys].find(([, k]) => isLive(k))[0]);
+        if (!report) scan(candidate[0]);
       }
       return;
     }
@@ -254,7 +384,16 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
         const next = saved(payload?.settings);
         if (config && JSON.stringify(config) === JSON.stringify(next)) return true;
         config = next;
-        active = liveKeys(null, config.modes);
+        started = false;
+        active = liveKeys(
+          null,
+          Object.fromEntries(
+            providers.map((p) => [
+              p.id,
+              config.profiles.selected[p.id] === 'default' ? config.modes[p.id] : 'auto',
+            ]),
+          ),
+        );
         resultUntil = 0;
         revision++;
         scanning = false;
@@ -276,6 +415,27 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
         if (!keys.has(context)) return true;
         inspectors.add(context);
         if (config) {
+          const k = keys.get(context),
+            id = accountId(k.action);
+          if (payload?.command === 'openChat') openChat(k);
+          if (id && !scanning) {
+            if (payload?.command === 'nextAccount') changeAccount(k);
+            if (payload?.command === 'label') {
+              config.profiles.labels[id] = ['personal', 'work'].includes(payload.value)
+                ? payload.value
+                : 'default';
+              accounts.reorder(id, config.profiles);
+              persist();
+              change();
+            }
+            if (id === 'c' && payload?.command === 'webFree') {
+              config.profiles.webFree = payload.value === true;
+              if (!config.profiles.webFree && accounts.current(id)?.web)
+                config.profiles.selected[id] = 'default';
+              persist();
+              scan(context);
+            }
+          }
           if (payload?.command === 'modes') {
             const next = modes(payload.modes);
             if (JSON.stringify(next) !== JSON.stringify(config.modes)) {
@@ -302,6 +462,10 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
   }
   return {
     handle,
+    profile,
+    blocked,
+    changeAccount,
+    openChat,
     changePage,
     resolve,
     status,
@@ -310,6 +474,8 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
     scan,
     forget: (context) => inspectors.delete(context),
     enabled: (id) => !!config && config.modes[id] !== 'disabled',
+    tracksAccount: (id) =>
+      !!config && config.modes[id] !== 'disabled' && !!accounts.current(id) && !blocked(id),
     end() {
       revision++;
       scanning = false;

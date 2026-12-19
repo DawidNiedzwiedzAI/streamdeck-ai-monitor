@@ -110,7 +110,7 @@ test('Claude timer tracks actual turns, tool results and idle periods', (ctx) =>
 test('All keys animate and render valid SVG with or without data', () => {
   const done = { state: 'done', duration: 123456, model: 'claude-sonnet-4-6', effort: 'medium' };
   assert.deepEqual(modelLabel('gpt-5.4-mini'), ['GPT-5.4', 'Mini']);
-  assert.equal(manifest.Actions.length, 24);
+  assert.equal(manifest.Actions.length, 27);
   for (const act of manifest.Actions) {
     const k = act.UUID.split('.').pop();
     for (const opt of [{}, { detail: true }, { error: true }]) {
@@ -195,7 +195,7 @@ test('Stream Deck lifecycle, key actions and usage request throttling', async ()
     }),
   );
   const all = manifest.Actions.map((a) => a.UUID.split('.').pop()).filter(
-    (k) => !['slot', 'setup', 'scan'].includes(k) && !k.startsWith('g'),
+    (k) => !k.endsWith('account') && !['slot', 'setup', 'scan'].includes(k) && !k.startsWith('g'),
   );
   try {
     all.forEach((k) => ws.receive('willAppear', k));

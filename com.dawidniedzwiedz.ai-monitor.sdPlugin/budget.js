@@ -14,7 +14,7 @@ const {
   wave,
   countdown,
 } = require('./svg');
-function clock(ms, reset, t, detail, stale, blue, green) {
+function clock(ms, reset, t, detail, stale, blue, green, weekly) {
   const bg = green
     ? ['#03423a', '#059868', '#60e9ad']
     : blue
@@ -48,7 +48,7 @@ function clock(ms, reset, t, detail, stale, blue, green) {
     Math.min(
       0.99995,
       ms /
-        (blue
+        (weekly
           ? 604800000
           : reset.getTime() - Date.UTC(reset.getUTCFullYear(), reset.getUTCMonth() - 1, 1)),
     ),
@@ -101,12 +101,21 @@ function frame(kind, data, now, opts = {}) {
   const { unit, role, theme } = require('./providers').catalog.get(kind);
   if (!['weeklyPercent', 'monthlyCents'].includes(unit)) throw Error('Unsupported allowance unit');
   const blue = unit === 'weeklyPercent';
+  const weekly = blue || data?.weekly === true;
   const secondary = role === 'used';
   const reset = role === 'reset';
   const green = theme === 'mint';
-  const name = green ? 'GEMINI' : blue ? 'CODEX' : 'CLAUDE';
+  const name = opts.hasAccount
+    ? weekly
+      ? 'WEEKLY'
+      : 'MONTHLY'
+    : green
+      ? 'GEMINI'
+      : blue
+        ? 'CODEX'
+        : 'CLAUDE';
   if (!data || now >= data.reset || now - data.readAt > 1800000) {
-    const title = secondary ? (blue ? 'USED' : 'BUDGET') : reset ? 'RESET' : name;
+    const title = secondary ? (weekly ? 'USED' : 'BUDGET') : reset ? 'RESET' : name;
     const msg = opts.busy ? '•••' : opts.error ? 'NO DATA' : '—';
     return (
       begin +
@@ -125,7 +134,16 @@ function frame(kind, data, now, opts = {}) {
   }
   const stale = opts.error || now - data.readAt > 10 * 60000;
   if (reset)
-    return clock(data.reset - now, new Date(data.reset), t, opts.detail, stale, blue, green);
+    return clock(
+      data.reset - now,
+      new Date(data.reset),
+      t,
+      opts.detail,
+      stale,
+      blue,
+      green,
+      weekly,
+    );
   const low = data.left <= 10,
     caution = data.left <= 25;
   const [ink, mid, base, glow] = green
@@ -173,7 +191,7 @@ function frame(kind, data, now, opts = {}) {
     : opts.busy
       ? 'SYNC'
       : secondary
-        ? blue === !!opts.detail
+        ? weekly === !!opts.detail
           ? 'LEFT'
           : 'USED'
         : opts.detail
@@ -183,8 +201,8 @@ function frame(kind, data, now, opts = {}) {
     '<rect x="21" y="13" width="102" height="29" rx="14.5" fill="' +
     (green ? '#012c24' : blue ? '#041945' : '#260b24') +
     '" opacity=".70"/>' +
-    label(title, 35, 20);
-  const amount = blue
+    label(title, 35, title.length > 6 ? 18 : 20);
+  const amount = weekly
     ? percent(secondary && !opts.detail ? 100 - data.left : data.left)
     : secondary
       ? '$' + compact(opts.detail ? data.used : data.remaining)
@@ -203,7 +221,7 @@ function frame(kind, data, now, opts = {}) {
               ? 49
               : 52;
   svg += label(amount, 91, size, ink) + label(amount, 88, size);
-  if (secondary && blue) svg += label('WEEKLY', 116, 20, '#d4faff');
+  if (secondary && weekly) svg += label('WEEKLY', 116, 20, '#d4faff');
   else if (secondary)
     svg += label('of $' + compact(data.limit), 116, data.limit >= 1000000 ? 17 : 21, '#fff0c9');
   else {

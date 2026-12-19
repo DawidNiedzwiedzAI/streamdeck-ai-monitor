@@ -78,6 +78,7 @@ for (const [layout, model, type, rows] of [
         .sort(),
       manifest.Actions.filter(
         (a) =>
+          !a.UUID.endsWith('account') &&
           !['slot', 'setup', 'scan'].includes(a.UUID.split('.').pop()) &&
           !a.UUID.split('.').pop().startsWith('g'),
       )

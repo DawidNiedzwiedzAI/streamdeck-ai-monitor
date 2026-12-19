@@ -40,6 +40,9 @@ async function verify() {
     'gemini.js',
     'discovery.js',
     'radar.js',
+    'accounts.js',
+    'account-art.js',
+    'roster.js',
     'setup.js',
     'settings.js',
     manifest.PropertyInspectorPath,
@@ -47,12 +50,12 @@ async function verify() {
     'sessions.js',
   ])
     assert.deepEqual(plugin.get(root + file), fs.readFileSync(root + file));
-  for (const [layout, { name: Name, size }] of Object.entries(layouts)) {
+  for (const [layout, { name: Name, size, type }] of Object.entries(layouts)) {
     assert.deepEqual(
       manifest.Profiles.find((p) => p.Name === Name),
       {
         Name,
-        DeviceType: layout.startsWith('xl') ? 2 : 0,
+        DeviceType: type ?? (layout.startsWith('xl') ? 2 : 0),
         AutoInstall: size === 0,
         DontAutoSwitchWhenInstalled: false,
         Readonly: false,
