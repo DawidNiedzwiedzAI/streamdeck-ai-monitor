@@ -56,6 +56,15 @@ test('Claude separates five-minute and one-hour writes from input and cache read
     total: 2000,
     usd: (2000 + 1000 + 80 + 750 + 800) / 1e6,
   });
+  assert.equal(
+    claudeRate('claude-haiku-5-5', {
+      input_tokens: 80000,
+      cache_read_input_tokens: 10000,
+      cache_creation_input_tokens: 10000,
+      output_tokens: 1,
+    }).usd,
+    (8000 + 100 + 1250 + 0.5) / 1e6,
+  );
   assert.equal(claudeRate('claude-sonnet-5', { ...u, cache_creation_input_tokens: 600 }).usd, null);
   assert.equal(
     claudeRate('claude-haiku-5-5', { input_tokens: 100001, output_tokens: 100 }).usd,
@@ -273,7 +282,7 @@ test('Token faces animate on updates and show partial, unavailable, tiny and exa
       agents: 2,
     },
   };
-  for (const kind of ['otokens', 'ctokens']) {
+  for (const kind of ['otokens', 'ctokens', 'gtokens']) {
     const draw = (opts, t = 1500) => renderTokens(kind, task, t, opts);
     assert.match(draw(), /~\$1\.23/);
     const animation = { from: { total: 1000, usd: 0 }, changed: 1500 };
@@ -282,7 +291,8 @@ test('Token faces animate on updates and show partial, unavailable, tiny and exa
     assert.match(draw({ detail: true }), />HIT</);
     const frame = draw({ detail: true, second: true });
     assert.match(frame, /1,234,567/);
-    assert.match(frame, /2 AGENTS/);
+    assert.match(frame, kind === 'gtokens' ? /MAIN ONLY/ : /2 AGENTS/);
+    assert.match(frame, /9 CALLS/);
     new Resvg(frame, { font: { loadSystemFonts: false } }).render();
     task.tokens.partial = true;
     assert.match(draw(), /PARTIAL/);

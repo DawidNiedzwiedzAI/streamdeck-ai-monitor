@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const { join } = require('node:path');
 const dir = '../com.dawidniedzwiedz.ai-monitor.sdPlugin/';
 const { parse, weekly, gemini, windowsBinary } = require(dir + 'gemini');
+const { geminiRate } = require(dir + 'pricing');
 const { macBinary } = require(dir + 'macos');
 const { render, modelLabel } = require(dir + 'art');
 const { target, ordered } = require(dir + 'setup');
@@ -75,6 +76,7 @@ test('Gemini counts one prompt, deduplicates step IDs and never adds cache or th
     output: 60,
     read: 200,
     total: 1900,
+    usd: (1640 * 1.5 + 200 * 0.075 + 60 * 7.5) / 1e6,
     calls: 2,
     partial: false,
   });
@@ -100,10 +102,78 @@ test('Gemini counts one prompt, deduplicates step IDs and never adds cache or th
     'error',
   );
   const image = render('gtokens', task, now);
-  assert.match(image, />2 CALLS</);
-  assert.doesNotMatch(image, /USD|\\$/);
-  assert.match(render('gtokens', task, now, { detail: true, second: true }), />MAIN ONLY</);
+  assert.match(image, /&lt;\$0\.01/);
+  assert.doesNotMatch(image, /CALL/);
+  const detail = render('gtokens', task, now, { detail: true, second: true });
+  assert.match(detail, />MAIN ONLY</);
+  assert.match(detail, />2 CALLS</);
   assert.match(render('gleft', { reset: now + 60000, readAt: now, left: 85 }, now), />GEMINI</);
+});
+test('Gemini uses the standard input, implicit cache and output rates for each model', () => {
+  for (const [model, inputPrice, hitPrice, outputPrice] of [
+    ['gemini-helium', 1.5, 0.075, 7.5],
+    ['gemini-4-hydrogen', 1.5, 0.075, 7.5],
+    ['gemini-4-neon', 3, 0.15, 15],
+    ['gemini-4-carbon', 4, 0.2, 20],
+  ]) {
+    const price = (i, o, r) =>
+      geminiRate(model, { input_tokens: i, output_tokens: o, cache_read_tokens: r })?.usd;
+    assert.equal(price(1e6, 0), inputPrice);
+    assert.equal(price(1e6, 0, 1e6), hitPrice);
+    assert.equal(price(0, 1e6), outputPrice);
+    assert.equal(price(0, 0, 0), 0);
+    for (const invalid of [-1, 0.25, NaN, 101, null])
+      assert.equal(price(100, 1, invalid), undefined);
+  }
+  assert.equal(
+    geminiRate('gemini-helium', { input_tokens: Number.MAX_SAFE_INTEGER, output_tokens: 1 }),
+    null,
+  );
+});
+test('Gemini prices each step independently, replaces retries and rounds only the sum', () => {
+  const step = { ...call, input_tokens: 2000, cache_read_tokens: 0, output_tokens: 0 };
+  const task = parse(
+    lines(
+      input,
+      { ...step, model: 'gemini-4-carbon-high' },
+      { ...step, model: 'gemini-4-neon-high' },
+      { ...step, step_index: 2, model: 'gemini-helium-minimal' },
+      { ...step, step_index: 3, model: 'gemini-4-hydrogen-xhigh' },
+    ),
+    now,
+    now,
+    true,
+  );
+  assert.equal(task.tokens.calls, 3);
+  assert.equal(task.tokens.total, 6000);
+  assert.equal(task.tokens.usd, 0.012);
+  assert.equal(task.effort, 'xhigh');
+  assert.equal(
+    parse(lines(input, { ...step, model: 'gemini-helium-minimal' }), now, now, true).effort,
+    'minimal',
+  );
+  assert.match(render('gtokens', task, now), /~\$0\.01/);
+});
+test('Missing or unpriced Gemini models never borrow another step’s price', () => {
+  for (const model of ['gemini-unknown-high', 'gemini-helium-experimental-low', undefined]) {
+    const task = parse(
+      lines(input, { ...call, model }, { ...call, step_index: 2 }),
+      now,
+      now,
+      true,
+    );
+    assert.equal(task.tokens.total, 1900);
+    assert.equal(task.tokens.usd, null);
+    assert.match(render('gtokens', task, now), /USD —/);
+  }
+  const task = parse(
+    lines(input, call, { ...call, step_index: 2, cache_read_tokens: 9999 }),
+    now,
+    now,
+    true,
+  );
+  assert.equal(task.tokens.calls, 1);
+  assert.match(render('gtokens', task, now), /PARTIAL/);
 });
 test('Gemini reads the canonical CLI transcript only and notices appends', (t) => {
   const tmp = fs.mkdtempSync(join(require('node:os').tmpdir(), 'ai-monitor-g-'));

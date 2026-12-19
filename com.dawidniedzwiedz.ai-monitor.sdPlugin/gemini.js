@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('node:fs');
+const { geminiRate, counter, add, count } = require('./pricing');
 const { join, win32 } = require('node:path');
 const { homedir } = require('node:os');
 const execute = require('node:util').promisify(require('node:child_process').execFile);
@@ -83,6 +84,15 @@ async function readGemini() {
 
 const cache = new Map();
 const maxBytes = 8 * 1024 * 1024;
+function modelInfo(id) {
+  if (typeof id !== 'string' || !/^gemini-[a-z0-9.-]{1,80}$/i.test(id)) return null;
+  const name = id.toLowerCase();
+  const suffix = name.match(/-(none|minimal|low|medium|high|xhigh|max)$/);
+  return {
+    model: name.slice(0, suffix ? -suffix[0].length : undefined),
+    effort: suffix?.[1] || '',
+  };
+}
 function parse(text, mtime, now, withTokens = false) {
   let turn,
     last,
@@ -111,25 +121,18 @@ function parse(text, mtime, now, withTokens = false) {
     if (!turn || when < turn.start) continue;
     last = row;
     if (row.source !== 'MODEL' || row.type !== 'PLANNER_RESPONSE') continue;
-    if (typeof row.model === 'string') model = row.model.toLowerCase();
+    const current = modelInfo(row.model);
+    if (typeof row.model === 'string') model = current;
     if (!withTokens) continue;
-    const {
-      step_index: id,
-      input_tokens: input,
-      output_tokens: output,
-      cache_read_tokens: read = 0,
-    } = row;
-    if (
-      ![id, input, output, read].every((n) => Number.isSafeInteger(n) && n >= 0) ||
-      read > input
-    ) {
+    // Price this step with its own model, even if a later step uses a different one.
+    const usage = geminiRate(current?.model, row);
+    if (!count(row.step_index) || !usage) {
       partial = true;
       continue;
     }
-    calls.set(id, { input, output, read });
+    calls.set(row.step_index, usage);
   }
-  if (!turn || !model || !/^gemini-[a-z0-9.-]{1,80}$/.test(model)) return null;
-  const suffix = model.match(/-(none|low|medium|high|xhigh|max)$/);
+  if (!turn || !model) return null;
   const end = Math.max(turn.start, Date.parse(last.created_at), Math.min(mtime, now));
   const state = ['ERROR', 'FAILED'].includes(last.status)
     ? 'error'
@@ -143,21 +146,15 @@ function parse(text, mtime, now, withTokens = false) {
   const value = {
     ...turn,
     state,
-    model: model.slice(0, suffix ? -suffix[0].length : undefined),
-    effort: suffix?.[1] || '',
+    ...model,
     duration: ['active', 'unknown'].includes(state) ? null : end - turn.start,
   };
   if (withTokens && calls.size) {
-    let input = 0,
-      output = 0,
-      read = 0;
-    for (const item of calls.values()) {
-      input += item.input;
-      output += item.output;
-      read += item.read;
-    }
-    if (Number.isSafeInteger(input + output))
-      value.tokens = { input, output, read, total: input + output, calls: calls.size, partial };
+    const totals = counter();
+    for (const item of calls.values()) add(totals, item);
+    const { input, output, read, total, usd } = totals;
+    if (count(total))
+      value.tokens = { input, output, read, total, usd, calls: calls.size, partial };
   }
   return value;
 }

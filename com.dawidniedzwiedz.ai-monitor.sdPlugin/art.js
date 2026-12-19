@@ -46,7 +46,7 @@ function linesOf(s) {
 }
 function modelLabel(model) {
   if (!model) return ['—', ''];
-  const gemini = model.match(/^gemini-(?:[0-9.]+-)?(helium|hydrogen)(?:-|$)/i);
+  const gemini = model.match(/^gemini-(?:[0-9.]+-)?(helium|hydrogen|neon|carbon)(?:-|$)/i);
   if (gemini) return ['Gemini', gemini[1][0].toUpperCase() + gemini[1].slice(1)];
   const c = model.match(/^claude-(haiku|opus|sonnet)-(\d+)(?:-(\d{1,2})(?:-|$))?/i);
   if (c) return [c[1][0].toUpperCase() + c[1].slice(1), c[2] + (c[3] ? '.' + c[3] : '')];

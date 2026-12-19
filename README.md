@@ -1,6 +1,6 @@
 # AI Monitor for Stream Deck
 
-**AI Monitor detects Codex, Claude Code and Gemini (Antigravity CLI) on Windows and macOS.** See your remaining allowance and the model, time and token count for your latest task. Use one provider or combine all three.
+**AI Monitor detects Codex, Claude Code and Gemini (Antigravity CLI) on Windows and macOS.** See your remaining allowance and the model, time, token count and estimated API cost for your latest task. Use one provider or combine all three.
 
 [**Download for Windows and macOS**](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/latest) · [Setup](#setup) · [Privacy](PRIVACY.md) · [Data sources](docs/data-sources.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
@@ -27,7 +27,7 @@ AI Monitor is free and open source. The [complete plugin code](com.dawidniedzwie
 
 ## What each key does
 
-![Animated example showing task time, model, effort, token totals and limits for Codex, Claude Code and Gemini](docs/preview.gif)
+![Animated example showing task time, model, effort, token totals, estimated costs and limits for Codex, Claude Code and Gemini](docs/preview.gif)
 
 _[View the still image](docs/preview.png)._
 
@@ -39,11 +39,13 @@ _[View the still image](docs/preview.png)._
 | **Model**         | Model name               | Model name               | Model name, e.g. Gemini Helium    | Refresh task details                           |
 | **Thinking**      | Reasoning effort         | Reported effort          | Effort if present in the model ID | Refresh task details                           |
 | **Task time**     | Elapsed time             | Elapsed time             | Approximate duration              | Refresh task details                           |
-| **Tokens**        | Tokens and estimated USD | Tokens and estimated USD | Tokens and model calls            | Inspect the breakdown and exact count          |
+| **Tokens & cost** | Tokens and estimated USD | Tokens and estimated USD | Tokens and estimated USD          | Inspect the breakdown and exact count          |
 
 **ACTIVE** counts up. **LAST** holds the duration of a completed turn. The monitor prefers the newest active task, then the most recent task. Selecting an older chat in an app does not change the display.
 
-**TOKENS** follows that same turn. Codex and Claude Code include identifiable subagents and show an estimated API equivalent in USD. Your actual bill can differ. Gemini counts the main CLI transcript only and displays the number of calls. **PARTIAL** flags a known gap. Press once for two five-second detail views or press again to return early. [See how the total and price are calculated](docs/token-cost.md).
+**TOKENS** shows the tokens used in that turn and an estimate at standard API rates in USD. Even on a free plan, you can see what the same tokens might cost through the paid API. Your actual charges and quota are separate. Codex and Claude Code include identifiable subagents. Gemini counts the main Antigravity CLI transcript only.
+
+Press once to see input, output and cache hits. After five seconds, the exact total and number of calls appear. **PARTIAL** flags a known gap. **USD —** means a model price is unavailable. [See the calculation, model coverage and review dates](docs/token-cost.md).
 
 ## Setup
 
@@ -63,6 +65,8 @@ On smaller devices, add individual actions to a custom page. Start with **Remain
 2. In Terminal or PowerShell, run `agy login` and choose your Google account. The [free individual plan](https://antigravity.google/pricing/) works when Google reports a weekly Gemini allowance. Check it with `agy usage`. API key authentication does not provide this reading.
 3. Run `agy`, choose a Gemini model and complete a task. The first model response gives the green keys something to display. The CLI may include a large amount of context even for a short prompt.
 4. If you already have a layout, [scan and apply](#add-a-provider-or-change-a-plan). If this is your first install, let **Start** scan for you.
+
+**Upgrading from 1.7.0?** Open the new installer on each computer. The existing green token key now shows **Tokens & cost**. Your profile stays in place. Press the key to see the call count. No rescan or new task is needed if your previous reading is still available.
 
 **Upgrading from 1.6.0?** Open the new `.streamDeckPlugin` installer on each computer. The plugin ID and existing keys stay the same. Scan and apply to add Gemini to an existing setup. The optional fixed 14-key profiles contain only Codex and Claude Code.
 
@@ -96,11 +100,11 @@ Version 1.6.0 introduced a new plugin ID, `com.dawidniedzwiedz.ai-monitor`, to i
 
 With all three providers and all readings available, the first three rows match the animated preview. The eighth column and the bottom row stay free, leaving 11 keys for shortcuts.
 
-| Row                  | 1         | 2      | 3     | 4     | 5        | 6         | 7              |
-| -------------------- | --------- | ------ | ----- | ----- | -------- | --------- | -------------- |
-| Codex (blue)         | Remaining | Used   | Reset | Model | Thinking | Task time | Tokens & cost  |
-| Claude Code (orange) | Remaining | Budget | Reset | Model | Thinking | Task time | Tokens & cost  |
-| Gemini (green)       | Remaining | Used   | Reset | Model | Thinking | Task time | Tokens & calls |
+| Row                  | 1         | 2      | 3     | 4     | 5        | 6         | 7             |
+| -------------------- | --------- | ------ | ----- | ----- | -------- | --------- | ------------- |
+| Codex (blue)         | Remaining | Used   | Reset | Model | Thinking | Task time | Tokens & cost |
+| Claude Code (orange) | Remaining | Budget | Reset | Model | Thinking | Task time | Tokens & cost |
+| Gemini (green)       | Remaining | Used   | Reset | Model | Thinking | Task time | Tokens & cost |
 
 ### 15-key layout
 
