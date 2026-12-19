@@ -27,27 +27,36 @@ async function verify() {
   const plugin = await unpack(
     fs.readFileSync('dist/' + name + '-' + version + '.streamDeckPlugin'),
   );
-  const root = 'pl.local.duometer.sdPlugin/';
+  const root = 'com.dawidniedzwiedz.ai-monitor.sdPlugin/';
   const manifest = JSON.parse(plugin.get(root + 'manifest.json'));
   assert.equal(manifest.Version, version + '.0');
   assert.deepEqual(manifest.OS.map((o) => o.Platform).sort(), ['mac', 'windows']);
-  assert.deepEqual(manifest.Profiles, [
-    {
-      Name: 'AI Monitor XL',
-      DeviceType: 2,
-      AutoInstall: true,
-      DontAutoSwitchWhenInstalled: false,
-      Readonly: false,
-    },
-  ]);
-  const bundled = plugin.get(root + manifest.Profiles[0].Name + '.streamDeckProfile');
-  assert.deepEqual(
-    bundled,
-    fs.readFileSync('dist/' + name + '-xl-' + version + '.streamDeckProfile'),
-  );
   const { buildProfile } = require('./profile.cjs');
-  assert.deepEqual(bundled, Buffer.from(await buildProfile()));
-  console.log('Verified the bundled XL profile and standalone copy.');
+  assert.equal(manifest.Profiles.length, 2);
+  assert.equal(manifest.UUID + '.sdPlugin/', root);
+  assert.equal(manifest.Author, 'Dawid Niedzwiedz');
+  for (const [layout, Name, DeviceType] of [
+    ['xl', 'AI Monitor XL', 2],
+    ['classic', 'AI Monitor 15', 0],
+  ]) {
+    assert.deepEqual(
+      manifest.Profiles.find((p) => p.DeviceType === DeviceType),
+      {
+        Name,
+        DeviceType,
+        AutoInstall: true,
+        DontAutoSwitchWhenInstalled: false,
+        Readonly: false,
+      },
+    );
+    const bundled = plugin.get(root + Name + '.streamDeckProfile');
+    assert.deepEqual(
+      bundled,
+      fs.readFileSync('dist/' + name + '-' + layout + '-' + version + '.streamDeckProfile'),
+    );
+    assert.deepEqual(bundled, Buffer.from(await buildProfile(layout)));
+    console.log('Verified the bundled ' + Name + ' profile and standalone copy.');
+  }
 }
 if (require.main === module) verify();
 module.exports = { unpack };

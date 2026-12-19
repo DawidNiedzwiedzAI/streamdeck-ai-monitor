@@ -1,6 +1,6 @@
 {
   "name": "streamdeck-ai-monitor",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Animated Codex and Claude Code status keys for Elgato Stream Deck on Windows and macOS",
   "private": true,
   "author": "Dawid Niedzwiedz",
@@ -13,7 +13,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.cjs",
-    "validate": "node scripts/profile.cjs && streamdeck validate pl.local.duometer.sdPlugin --no-update-check",
+    "validate": "node scripts/profile.cjs && streamdeck validate com.dawidniedzwiedz.ai-monitor.sdPlugin --no-update-check",
     "assets": "node scripts/assets.cjs",
     "preview": "node scripts/preview.cjs",
     "check": "npm test && npm run validate && prettier --check .",

@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const dir = '../pl.local.duometer.sdPlugin/';
+const dir = '../com.dawidniedzwiedz.ai-monitor.sdPlugin/';
 const { elapsed, modelLabel, render } = require(dir + 'art');
 const { best, claude } = require(dir + 'sessions');
 const { weekly } = require(dir + 'usage'),
@@ -218,5 +218,41 @@ test('Stream Deck lifecycle, key actions and usage request throttling', async ()
     all.forEach((k) => ws.receive('willDisappear', k));
   } finally {
     ws.dispatchEvent(new Event('close'));
+  }
+});
+
+test('Each key and both token detail views rasterize on a 72px classic key', () => {
+  const task = {
+    state: 'active',
+    start: now - 95000,
+    model: 'gpt-5.4',
+    effort: 'high',
+    tokens: {
+      calls: 9,
+      total: 206500,
+      input: 204000,
+      output: 2500,
+      read: 170000,
+      usd: 0.33,
+      agents: 1,
+    },
+  };
+  for (const action of manifest.Actions) {
+    const k = action.UUID.split('.').pop();
+    assert.deepEqual(action.Controllers, ['Keypad']);
+    const value = ['week', 'used', 'reset'].includes(k)
+      ? o
+      : ['cleft', 'ccash', 'creset'].includes(k)
+        ? c
+        : task;
+    for (const opts of [{}, { detail: true }, { detail: true, second: true }]) {
+      const bitmap = new Resvg(render(k, value, now, opts), {
+        fitTo: { mode: 'width', value: 72 },
+        font: { loadSystemFonts: false },
+      }).render();
+      assert.equal(bitmap.width, 72);
+      assert.equal(bitmap.height, 72);
+      assert.ok(new Set(bitmap.pixels).size > 16);
+    }
   }
 });

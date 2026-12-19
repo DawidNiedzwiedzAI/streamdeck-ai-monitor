@@ -2,11 +2,13 @@
 
 **See how many tokens a task uses, how long it takes and how much of your allowance remains.** Put Codex on the blue row and Claude Code on the orange row, or pick just the keys you use.
 
-[**Download for Windows and macOS**](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/latest) · [Setup](#setup) · [Data and privacy](docs/data-sources.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+[**Download for Windows and macOS**](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/latest) · [Setup](#setup) · [Privacy](PRIVACY.md) · [Data sources](docs/data-sources.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
 ![Fourteen animated Stream Deck keys showing Codex and Claude Code usage, reset clocks, models, effort, task timers, token counts and estimated costs](docs/preview.gif)
 
 _Example values. [View the still image](docs/preview.png)._
+
+AI Monitor is free and open source. The [complete plugin code](com.dawidniedzwiedz.ai-monitor.sdPlugin/), [profile generator](scripts/profile.cjs) and [tests](test/) are available here under the MIT license.
 
 ## What each key does
 
@@ -26,11 +28,21 @@ _Example values. [View the still image](docs/preview.png)._
 
 ## Setup
 
+**Version note.** The 1.5.0 source is a Marketplace candidate. The [1.4.0 release](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/tag/v1.4.0) includes the XL profile only. Check the version on the download page before following the 1.5.0 instructions.
+
 1. Install **Elgato Stream Deck 7.1 or later**. The plugin uses its bundled Node.js 24 runtime. Check [Elgato’s system requirements](https://help.elgato.com/hc/en-us/articles/34512594204049-Elgato-Stream-Deck-Software-System-Requirements) for your version. The plugin manifest allows Windows 10 or later and macOS 13 or later. The host app and provider tools may require a newer system.
 2. Run a task locally with Codex or Claude Code. The **Tokens & cost**, **Task time**, **Model** and **Thinking** keys use local history. To also see allowances, sign in with the appropriate tools below. Either provider can be used on its own.
 3. Connect the device and open Stream Deck. Download the `.streamDeckPlugin` installer from the [latest release](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/latest). Open it and choose **Install**. The same file works on Windows and macOS.
-4. **Stream Deck XL (32 keys)** — On first install, choose **Install Profile(s)** when prompted. Stream Deck switches to **AI Monitor XL**. Version 1.4.0 and later include all fourteen keys in this editable profile. No separate import is required.
-5. **Other devices or a custom layout** — Open **Actions → AI Monitor** and drag the actions you want onto free keys. On smaller devices start with **Remaining**, **Task time** and **Tokens & cost**.
+4. On first installation, select **Install Profile(s)** if prompted. The 1.5.0 installer includes **AI Monitor XL** for Stream Deck XL and **AI Monitor 15** for the classic 15-key family. Select your profile from the device menu if needed.
+5. For a custom layout or a smaller keypad, drag keys from **Actions → AI Monitor**. Start with **Remaining**, **Task time** and **Tokens & cost** for each provider. Actions use LCD keys only. There are no dial, touch strip or pedal controls.
+
+### Moving from 1.4.0 or earlier
+
+Version 1.5.0 uses a new plugin ID, `com.dawidniedzwiedz.ai-monitor`, to identify the author and product. Stream Deck treats the old `pl.local.duometer` build and this one as separate plugins. Existing keys do not migrate automatically.
+
+1. Back up your profiles in Stream Deck. Keep your old installation while checking the new one.
+2. Install the new plugin and select its matching profile. If you skipped the prompt, open the matching `.streamDeckProfile` from the same build once. For a custom page, reassign each old action to its new equivalent on a copy of the page.
+3. Check that the counters update on the new page. Only remove the old plugin after you have verified that no layout you still need depends on it. If you need to roll back, select your old profile with the original plugin installed.
 
 ### Stream Deck XL layout
 
@@ -41,7 +53,17 @@ The first two rows follow the preview above. The eighth column and the bottom tw
 | Codex (blue)         | Remaining | Used   | Reset | Model | Thinking | Task time | Tokens & cost |
 | Claude Code (orange) | Remaining | Budget | Reset | Model | Thinking | Task time | Tokens & cost |
 
-**Upgrading or missed the prompt?** Your current assignments stay in place. Select **AI Monitor XL** from the profile menu if it is already installed. If you want the layout and it is missing, open the optional `.streamDeckProfile` from the same release after installing the plugin, then select your XL. Import it only once. Stream Deck controls which profile opens on startup.
+### 15-key layout
+
+The [15-key family](https://docs.elgato.com/streamdeck/hid/stream-deck-classic/) uses a 5 × 3 grid. The first two rows keep the same functions in matching columns. The bottom row has a free center key.
+
+| Row         | 1          | 2              | 3     | 4               | 5             |
+| ----------- | ---------- | -------------- | ----- | --------------- | ------------- |
+| Codex       | Remaining  | Reset          | Model | Task time       | Tokens & cost |
+| Claude Code | Remaining  | Reset          | Model | Task time       | Tokens & cost |
+| Extra       | Codex Used | Codex Thinking | Free  | Claude Thinking | Claude Budget |
+
+**What was tested.** The 1.4.0 installer and live readings were tested with a connected Stream Deck XL on Apple silicon and Stream Deck 8.0. The 1.5.0 candidate was tested on macOS with real local provider data and simulated Stream Deck events. Automated tests verify both profile layouts and render the actions at 72 × 72 pixels. We have not tested a physical 15-key unit or a physical Windows setup. CI checks the installer on Windows and macOS.
 
 **Switching computers?** Repeat the installation on each computer. The profile only assigns keys. It contains no account details, device serial number or session history. While the full layout is visible, the plugin checks both providers. You can remove either row.
 
@@ -71,10 +93,10 @@ npm run check
 npm run pack
 ```
 
-The installer, optional XL profile and SHA-256 checksums are written to `dist/`. Tests run on synthetic data without provider accounts. See [CONTRIBUTING.md](CONTRIBUTING.md) for a guide to adding providers and [CHANGELOG.md](CHANGELOG.md) for release notes.
+The installer, optional XL and 15-key profiles and SHA-256 checksums are written to `dist/`. Tests run on synthetic data without provider accounts. See [CONTRIBUTING.md](CONTRIBUTING.md) for a guide to adding providers and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## License
 
-Created by **Dawid Niedzwiedz**. Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). **Dawid Niedzwiedz** conceived the product and designed the purpose and structure of each key. AI wrote the implementation and helped prepare documentation, listing text and demonstration media.
 
 This independent community project is unaffiliated with Elgato, OpenAI and Anthropic. Product names belong to their respective owners.

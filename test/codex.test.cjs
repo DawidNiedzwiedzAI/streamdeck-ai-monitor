@@ -5,10 +5,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { DatabaseSync } = require('node:sqlite');
-const { codex } = require('../pl.local.duometer.sdPlugin/sessions');
-const { weekly } = require('../pl.local.duometer.sdPlugin/usage');
-const { decode, nextMonth } = require('../pl.local.duometer.sdPlugin/meter');
-const { render } = require('../pl.local.duometer.sdPlugin/art');
+const { codex } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/sessions');
+const { weekly } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/usage');
+const { decode, nextMonth } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/meter');
+const { render } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/art');
 
 test('Codex chooses the newest live user turn without reading titles or messages', (ctx) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'monitor-fixture-'));

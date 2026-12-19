@@ -1,9 +1,10 @@
 {
   "Name": "AI Monitor",
-  "UUID": "pl.local.duometer",
+  "UUID": "com.dawidniedzwiedz.ai-monitor",
   "Author": "Dawid Niedzwiedz",
   "Description": "Animated Codex and Claude Code keys for Windows and macOS. Track usage, model, effort, task time, tokens and estimated API costs.",
-  "Version": "1.4.0.0",
+  "URL": "https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor",
+  "Version": "1.5.0.0",
   "SDKVersion": 2,
   "Software": {
     "MinimumVersion": "7.1"
@@ -32,11 +33,18 @@
       "Readonly": false,
       "AutoInstall": true,
       "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor 15",
+      "DeviceType": 0,
+      "Readonly": false,
+      "AutoInstall": true,
+      "DontAutoSwitchWhenInstalled": false
     }
   ],
   "Actions": [
     {
-      "UUID": "pl.local.duometer.week",
+      "UUID": "com.dawidniedzwiedz.ai-monitor.week",
       "Name": "Codex · Remaining",
       "Icon": "art/percent",
       "Tooltip": "Refresh usage and show the last update time.",
@@ -51,7 +59,7 @@
       ]
     },
     {
-      "UUID": "pl.local.duometer.used",
+      "UUID": "com.dawidniedzwiedz.ai-monitor.used",
       "Name": "Codex · Used",
       "Icon": "art/percent",
       "Tooltip": "Show remaining weekly allowance.",
@@ -66,7 +74,7 @@
       ]
     },
     {
-      "UUID": "pl.local.duometer.reset",
+      "UUID": "com.dawidniedzwiedz.ai-monitor.reset",
       "Name": "Codex · Reset",
       "Icon": "art/clock",
       "Tooltip": "Show the local reset date and time.",
@@ -81,7 +89,7 @@
       ]
     },
     {
-      "UUID": "pl.local.duometer.omodel",
+      "UUID": "com.dawidniedzwiedz.ai-monitor.omodel",
       "Name": "Codex · Model",
       "Icon": "art/model",
       "Tooltip": "Refresh session info.",
@@ -96,7 +104,7 @@
       ]
     },
     {
-      "UUID": "pl.local.duometer.oeffort",
+      "UUID": "com.dawidniedzwiedz.ai-monitor.oeffort",
       "Name": "Codex · Thinking",
       "Icon": "art/level",
       "Tooltip": "Refresh session info.",
@@ -111,7 +119,7 @@
       ]
     },
     {
-      "UUID": "pl.local.duometer.otime",
+      "UUID": "com.dawidniedzwiedz.ai-monitor.otime",
       "Name": "Codex · Task time",
       "Icon": "art/clock",
       "Tooltip": "Refresh task time.",
@@ -126,7 +134,7 @@
       ]
     },
     {
-      "UUID": "pl.local.duometer.otokens",
+      "UUID": "com.dawidniedzwiedz.ai-monitor.otokens",
       "Name": "Codex · Tokens & cost",
       "Icon": "art/tokens",
       "Tooltip": "Show input, output and cache hits, then exact tokens, calls and subagents. USD is an API estimate.",
@@ -141,7 +149,7 @@
       ]
     },
     {
-      "UUID": "pl.local.duometer.cmodel",
+      "UUID": "com.dawidniedzwiedz.ai-monitor.cmodel",
       "Name": "Claude · Model",
       "Icon": "art/model",
       "Tooltip": "Refresh session info.",
@@ -156,7 +164,7 @@
       ]
     },
     {
-      "UUID": "pl.local.duometer.ceffort",
+      "UUID": "com.dawidniedzwiedz.ai-monitor.ceffort",
       "Name": "Claude · Thinking",
       "Icon": "art/level",
       "Tooltip": "Refresh session info.",
@@ -171,7 +179,7 @@
       ]
     },
     {
-      "UUID": "pl.local.duometer.ctime",
+      "UUID": "com.dawidniedzwiedz.ai-monitor.ctime",
       "Name": "Claude · Task time",
       "Icon": "art/clock",
       "Tooltip": "Refresh task time.",
@@ -186,7 +194,7 @@
       ]
     },
     {
-      "UUID": "pl.local.duometer.ctokens",
+      "UUID": "com.dawidniedzwiedz.ai-monitor.ctokens",
       "Name": "Claude · Tokens & cost",
       "Icon": "art/tokens",
       "Tooltip": "Show input, output and cache hits, then exact tokens, calls and subagents. USD is an API estimate.",
@@ -201,7 +209,7 @@
       ]
     },
     {
-      "UUID": "pl.local.duometer.cleft",
+      "UUID": "com.dawidniedzwiedz.ai-monitor.cleft",
       "Name": "Claude · Remaining",
       "Icon": "art/percent",
       "Tooltip": "Refresh usage and show the last update time.",
@@ -216,7 +224,7 @@
       ]
     },
     {
-      "UUID": "pl.local.duometer.ccash",
+      "UUID": "com.dawidniedzwiedz.ai-monitor.ccash",
       "Name": "Claude · Budget",
       "Icon": "art/cash",
       "Tooltip": "Show monthly spend.",
@@ -231,7 +239,7 @@
       ]
     },
     {
-      "UUID": "pl.local.duometer.creset",
+      "UUID": "com.dawidniedzwiedz.ai-monitor.creset",
       "Name": "Claude · Reset",
       "Icon": "art/clock",
       "Tooltip": "Show the local reset date and time.",

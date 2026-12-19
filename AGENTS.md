@@ -4,7 +4,7 @@ This repository ships one Stream Deck plugin for Windows and macOS, AI Monitor, 
 
 ## Where to start
 
-Read `README.md`, `docs/data-sources.md` and the latest entry in `CHANGELOG.md`. Check `git status` and the current branch before editing. The runnable source is the `pl.local.duometer.sdPlugin/` directory. The folder and action UUIDs are stable installation identifiers. Renaming them breaks saved key assignments.
+Read `README.md`, `docs/data-sources.md` and the latest entry in `CHANGELOG.md`. Check `git status` and the current branch before editing. The runnable source is the `com.dawidniedzwiedz.ai-monitor.sdPlugin/` directory. The folder and action UUIDs are stable installation identifiers. Renaming them breaks saved key assignments.
 
 - `manifest.json` declares fourteen independent keypad actions. The suggested layout is seven blue Codex keys and seven orange Claude Code keys. All labels, documentation and comments are English.
 - `plugin.js` handles Stream Deck events, the localhost socket, visible-key scheduling, backoff and the task worker. Provider codes `o` and `c` mean Codex and Claude.
@@ -13,7 +13,7 @@ Read `README.md`, `docs/data-sources.md` and the latest entry in `CHANGELOG.md`.
 - `codex-tokens.js` and `claude-tokens.js` aggregate calls for the selected turn. Read [token accounting](docs/token-cost.md) first. Match agents by IDs, deduplicate calls and mark known gaps. Keep counters optional and never return conversation content to the renderer.
 - `pricing.js` stores standard text rates in USD per million tokens. Verify changes against the linked official pricing pages, update the review date and test the relevant boundaries. `token-art.js` renders the token keys and both detail views.
 - `svg.js` contains primitives. `budget.js` renders both usage rows. `art.js` dispatches frames and renders model, effort and task time.
-- `scripts/` contains development tools. Generated key icons are tracked. The installer, synthetic XL profile and checksums belong in release assets. `scripts/profile.cjs` generates the editable 32-key XL layout from the action manifest and two ordered rows. Keep the profile name, action UUIDs and import flags consistent. `npm run pack` verifies the embedded file against the standalone profile. Never use an exported user profile as a build input.
+- `scripts/` contains development tools. Generated key icons are tracked. The installer, synthetic profiles and checksums belong in release assets. `scripts/profile.cjs` generates editable 32-key XL and 15-key layouts from the action manifest and ordered rows. Keep the profile name, action UUIDs and import flags consistent. `npm run pack` verifies both embedded files against the standalone profiles. Never use an exported user profile as a build input.
 
 ## Boundaries
 
