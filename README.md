@@ -2,7 +2,7 @@
 
 **See how many tokens a task uses, how long it takes and how much of your allowance remains.** Put Codex on the blue row and Claude Code on the orange row, or pick just the keys you use.
 
-[**Download for Windows**](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/latest) · [Setup](#setup) · [Data and privacy](docs/data-sources.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+[**Download for Windows and macOS**](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/latest) · [Setup](#setup) · [Data and privacy](docs/data-sources.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
 ![Fourteen animated Stream Deck keys showing Codex and Claude Code usage, reset clocks, models, effort, task timers, token counts and estimated costs](docs/preview.gif)
 
@@ -26,12 +26,17 @@ _Example values. [View the still image](docs/preview.png)._
 
 ## Setup
 
-1. Install **Elgato Stream Deck 7.1 or later** on **Windows 10 or 11**. The plugin uses Stream Deck’s bundled Node.js runtime. No separate Node.js installation is needed for normal use.
-2. Sign in to the service you use. Codex requires the Windows **OpenAI.Codex** package with its bundled CLI. Claude Code uses the native Anthropic-signed installation at `%USERPROFILE%\.local\bin\claude.exe`.
-3. Download the `.streamDeckPlugin` file from the [latest release](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/latest). Open it and confirm installation in Stream Deck.
-4. Find **AI Monitor** in the Actions list. Drag any of the fourteen actions to empty keys. A full two-row layout fits the Stream Deck XL. On smaller devices, start with **Remaining**, **Task time** and **Tokens & cost**.
+1. Install **Elgato Stream Deck 7.1 or later**. The plugin uses its bundled Node.js 24 runtime. Check [Elgato’s system requirements](https://help.elgato.com/hc/en-us/articles/34512594204049-Elgato-Stream-Deck-Software-System-Requirements) for your version. The plugin manifest allows Windows 10 or later and macOS 13 or later. The host app and provider tools may require a newer system.
+2. Run a task locally with Codex or Claude Code. The **Tokens & cost**, **Task time**, **Model** and **Thinking** keys use local history. To also see allowances, sign in with the appropriate tools below. Either provider can be used on its own.
+3. Download the same `.streamDeckPlugin` installer on either platform from the [latest release](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/latest). Choose **1.3.0 or newer** for macOS. Open the file and confirm installation in Stream Deck.
+4. Choose your device and open **Actions → AI Monitor**. Drag the actions onto free keys. For a Stream Deck XL, create a profile called **AI Monitor** and use the order in the table above, with Codex in row one and Claude Code in row two. On smaller devices start with **Remaining**, **Task time** and **Tokens & cost**.
 
-Upgrading from 1.1? Keep your current layout. Drag **Codex · Tokens & cost** and **Claude · Tokens & cost** next to their respective timers.
+| Allowance                        | Windows                                                     | macOS                                                                                                   |
+| -------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Codex weekly quota               | Microsoft Store `OpenAI.Codex` package                      | ChatGPT.app with the bundled Codex CLI, or a supported Codex.app in `/Applications` or `~/Applications` |
+| Claude Enterprise monthly budget | Native Claude Code at `%USERPROFILE%\.local\bin\claude.exe` | Native Claude Code at `~/.local/bin/claude`                                                             |
+
+**Switching computers?** Install the plugin and assign the keys on each host. Each computer displays its own local tasks. Existing Windows assignments survive the update. If upgrading from 1.1, add the two **Tokens & cost** keys next to the timers.
 
 For the initial usage reading, allow time for the provider CLI to start. Press **Remaining** to request another reading. Automatic checks run about every five minutes while usage keys are visible. Task details refresh about every 2.5 seconds.
 

@@ -2,13 +2,17 @@
   "Name": "AI Monitor",
   "UUID": "pl.local.duometer",
   "Author": "Dawid Niedzwiedz",
-  "Description": "Animated Codex and Claude Code keys for Windows. Track usage, model, effort, task time, tokens and estimated API costs.",
-  "Version": "1.2.0.0",
+  "Description": "Animated Codex and Claude Code keys for Windows and macOS. Track usage, model, effort, task time, tokens and estimated API costs.",
+  "Version": "1.3.0.0",
   "SDKVersion": 2,
   "Software": {
     "MinimumVersion": "7.1"
   },
   "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "13"
+    },
     {
       "Platform": "windows",
       "MinimumVersion": "10"

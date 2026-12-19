@@ -21,6 +21,7 @@ const files = [
   'art.js',
   'budget.js',
   'meter.js',
+  'macos.js',
   'plugin.js',
   'sessions.js',
   'pricing.js',

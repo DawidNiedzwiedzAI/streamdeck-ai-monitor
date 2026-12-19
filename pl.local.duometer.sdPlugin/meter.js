@@ -7,6 +7,8 @@ const execute = require('node:util').promisify(execFile);
 const exe = join(homedir(), '.local', 'bin', 'claude.exe');
 let trustedStamp;
 async function verifiedBinary() {
+  if (process.platform === 'darwin') return require('./macos').macBinary('claude');
+  if (process.platform !== 'win32') throw Error('PLATFORM');
   const stat = await fs.stat(exe);
   const stamp = [stat.ino, stat.size, stat.mtimeMs, stat.ctimeMs].join(':');
   if (stamp !== trustedStamp) {

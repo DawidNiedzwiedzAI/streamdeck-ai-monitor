@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 · 2026-12-19
+
+- Added macOS support to the same installer as Windows. All fourteen actions keep their UUIDs and the same token accounting, task timers and detail views.
+- Added signed CLI discovery for Codex and Claude Code on macOS. Local task and token keys can run independently of allowance checks.
+- Tested live Codex and Claude Code readings with a Stream Deck XL and Stream Deck 8.0 on Apple silicon. Added Windows and macOS CI jobs for offline tests, validation and packaging.
+- Added setup and troubleshooting instructions for using one Stream Deck with multiple computers.
+
 ## 1.2.0 · 2026-12-18
 
 - Added separate animated **Tokens & cost** keys for Codex and Claude Code. Both follow the turn shown by the timer and include identifiable local subagents.

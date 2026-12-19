@@ -9,6 +9,8 @@ const execute = require('node:util').promisify(execFile);
 // Neither the plugin nor this command opens or copies the user's credentials.
 let binary;
 async function findCodex() {
+  if (process.platform === 'darwin') return require('./macos').macBinary('codex');
+  if (process.platform !== 'win32') throw Error('PLATFORM');
   if (binary && fs.existsSync(binary)) return binary;
   const ps = path.join(
     process.env.SystemRoot,

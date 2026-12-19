@@ -1,6 +1,6 @@
 # Project context
 
-This repository ships one Windows Stream Deck plugin, AI Monitor, maintained by Dawid Niedzwiedz. The canonical remote is `https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor.git`. Keep unrelated applications in their own repositories.
+This repository ships one Stream Deck plugin for Windows and macOS, AI Monitor, maintained by Dawid Niedzwiedz. The canonical remote is `https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor.git`. Keep unrelated applications in their own repositories.
 
 ## Where to start
 
@@ -8,7 +8,7 @@ Read `README.md`, `docs/data-sources.md` and the latest entry in `CHANGELOG.md`.
 
 - `manifest.json` declares fourteen independent keypad actions. The suggested layout is seven blue Codex keys and seven orange Claude Code keys. All labels, documentation and comments are English.
 - `plugin.js` handles Stream Deck events, the localhost socket, visible-key scheduling, backoff and the task worker. Provider codes `o` and `c` mean Codex and Claude.
-- `usage.js` reads the weekly Codex quota. `meter.js` reads the monthly Claude Code Enterprise USD allowance. Keep percentages and integer cents separate.
+- `usage.js` reads the weekly Codex quota. `meter.js` reads the monthly Claude Code Enterprise USD allowance. Keep percentages and integer cents separate. Keep Windows Store and Authenticode checks on Windows. On macOS, `macos.js` verifies resolved native CLIs with pinned Developer ID requirements. Never fall back to an arbitrary executable on PATH. Keep shared accounting and rendering independent of the platform.
 - `sessions.js` runs local, read-only adapters in a worker. It selects a recent active user turn or the last completed task. Keep task display independent of usage availability.
 - `codex-tokens.js` and `claude-tokens.js` aggregate calls for the selected turn. Read [token accounting](docs/token-cost.md) first. Match agents by IDs, deduplicate calls and mark known gaps. Keep counters optional and never return conversation content to the renderer.
 - `pricing.js` stores standard text rates in USD per million tokens. Verify changes against the linked official pricing pages, update the review date and test the relevant boundaries. `token-art.js` renders the token keys and both detail views.
@@ -21,7 +21,7 @@ Keep the plugin usable with only one provider installed. No title keys, credenti
 
 ## Changing the plugin
 
-Run `npm ci --ignore-scripts` with Node 24, then `npm run check` and `npm run pack`. Use `npm run assets` after changing fallback art or IDs and `npm run preview` after changing rendered output. Inspect the diff, example values and package contents. Update version fields and release notes together. A local build does not publish to GitHub. See `CONTRIBUTING.md` for the release process.
+Run `npm ci --ignore-scripts` with Node 24, then `npm run check` and `npm run pack`. Use `npm run assets` after changing fallback art or IDs and `npm run preview` after changing rendered output. Inspect the diff, example values and package contents. Update version fields and release notes together. Check the Windows and macOS CI jobs before a release. A local build does not publish to GitHub. See `CONTRIBUTING.md` for the release process.
 
 ## Extending the provider list
 
