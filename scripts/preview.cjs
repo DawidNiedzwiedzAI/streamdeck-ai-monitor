@@ -41,8 +41,17 @@ c.tokens = {
   calls: 8,
   agents: 1,
 };
+const g = {
+  model: 'gemini-helium',
+  effort: 'high',
+  state: 'done',
+  duration: 67000,
+  start: start - 67000,
+  tokens: { total: 58200, input: 55100, output: 3100, read: 12000, calls: 3 },
+};
+const weekly = { left: 82, reset: start + 194400000, readAt: start };
 const w = 1144,
-  h = 338;
+  h = 500;
 function key(x, y, svg) {
   const prefix = 'k' + x + '_' + y + '_';
   const inner = svg
@@ -62,8 +71,15 @@ function key(x, y, svg) {
 function draw(i, opts = {}) {
   const t = start + 125 * i;
   let svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1144" height="338" viewBox="0 0 1144 338"><defs><clipPath id="key"><rect width="144" height="144" rx="16"/></clipPath></defs><rect width="1144" height="338" rx="15" fill="#22232a"/>';
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1144" height="500" viewBox="0 0 1144 500"><defs><clipPath id="key"><rect width="144" height="144" rx="16"/></clipPath></defs><rect width="1144" height="500" rx="15" fill="#22232a"/>';
   for (const [x, k] of ['week', 'used', 'reset', 'model', 'effort', 'time', 'tokens'].entries()) {
+    svg += key(
+      x,
+      2,
+      x < 3
+        ? render(['gleft', 'gused', 'greset'][x], weekly, t, opts)
+        : render('g' + k, g, t, opts),
+    );
     svg += key(x, 0, x < 3 ? render(k, usage, t, opts) : render('o' + k, o, t, opts));
     svg += key(
       x,
@@ -76,6 +92,7 @@ function draw(i, opts = {}) {
     font: { loadSystemFonts: true },
   }).render();
 }
+require('./layout-preview.cjs')({ o, c, g, usage, usd, weekly, start });
 let palette;
 for (let i = 0; i < 48; i++) {
   const frame = draw(i);
@@ -92,5 +109,3 @@ for (let i = 0; i < 48; i++) {
 }
 gif.finish();
 fs.writeFileSync('docs/preview.gif', gif.bytes());
-
-require('./layout-preview.cjs')({ o, c, usage, usd, start });

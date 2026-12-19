@@ -15,8 +15,9 @@ function money(n) {
   return '~$' + (n >= 1000 ? compact(n) : n.toFixed(2));
 }
 function renderTokens(kind, task, now, opts = {}) {
-  const { theme } = require('./providers').catalog.get(kind);
+  const { theme, provider } = require('./providers').catalog.get(kind);
   const [ink, mid, base, light, pale] = {
+    mint: ['#012b26', '#04684c', '#0abc77', '#63ffc1', '#d2ffed'],
     ocean: ['#051945', '#0645a2', '#08a5e8', '#5ffaff', '#d6ffff'],
     ember: ['#44102c', '#a6331b', '#fb7722', '#ffdb71', '#fff1cb'],
   }[theme];
@@ -66,7 +67,11 @@ function renderTokens(kind, task, now, opts = {}) {
       const exact = v.total.toLocaleString('en-US');
       big(exact, 71, Math.min(31, Math.floor(210 / exact.length)));
       svg += label(v.calls + (v.calls === 1 ? ' CALL' : ' CALLS'), 97, 20, pale);
-      svg += label(v.agents + (v.agents === 1 ? ' AGENT' : ' AGENTS'), 120, 20);
+      svg += label(
+        provider === 'g' ? 'MAIN ONLY' : v.agents + (v.agents === 1 ? ' AGENT' : ' AGENTS'),
+        120,
+        20,
+      );
     } else {
       chip(partial ? 'PARTIAL' : 'DETAILS');
       for (const [i, [name, n]] of [
@@ -91,7 +96,13 @@ function renderTokens(kind, task, now, opts = {}) {
         usd = opts.from.usd + (v.usd - opts.from.usd) * progress;
     }
     const total = has ? compact(n) : active ? '•••' : '—';
-    const dollars = has ? money(usd) : active ? 'WAITING' : 'NO DATA';
+    const dollars = has
+      ? provider === 'g'
+        ? v.calls + (v.calls === 1 ? ' CALL' : ' CALLS')
+        : money(usd)
+      : active
+        ? 'WAITING'
+        : 'NO DATA';
     const len = total.length;
     big(total, 84, len >= 6 ? 32 : len === 5 ? 37 : len === 4 ? 43 : 48);
     svg += `<rect x="11" y="92" width="122" height="33" rx="11" fill="${ink}" opacity=".69"/>`;

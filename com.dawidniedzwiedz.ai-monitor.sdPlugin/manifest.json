@@ -2,9 +2,9 @@
   "Name": "AI Monitor",
   "UUID": "com.dawidniedzwiedz.ai-monitor",
   "Author": "Dawid Niedzwiedz",
-  "Description": "Detect Codex and Claude Code, then show available limits and task metrics on Stream Deck. Includes editable layouts for XL and 15 keys.",
+  "Description": "Detect Codex, Claude Code and Gemini in Antigravity CLI. Monitor available limits, tasks and tokens on Windows and macOS.",
   "URL": "https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor",
-  "Version": "1.6.0.0",
+  "Version": "1.7.0.0",
   "SDKVersion": 2,
   "Software": {
     "MinimumVersion": "7.1"
@@ -148,6 +148,118 @@
     },
     {
       "Name": "AI Monitor 15 Auto 11",
+      "DeviceType": 0,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor XL Auto 9",
+      "DeviceType": 2,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor XL Auto 12",
+      "DeviceType": 2,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor XL Auto 13",
+      "DeviceType": 2,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor XL Auto 14",
+      "DeviceType": 2,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor XL Auto 15",
+      "DeviceType": 2,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor XL Auto 17",
+      "DeviceType": 2,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor XL Auto 18",
+      "DeviceType": 2,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor XL Auto 21",
+      "DeviceType": 2,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor 15 Auto 9",
+      "DeviceType": 0,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor 15 Auto 12",
+      "DeviceType": 0,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor 15 Auto 13",
+      "DeviceType": 0,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor 15 Auto 14",
+      "DeviceType": 0,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor 15 Auto 15",
+      "DeviceType": 0,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor 15 Auto 17",
+      "DeviceType": 0,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor 15 Auto 18",
+      "DeviceType": 0,
+      "Readonly": false,
+      "AutoInstall": false,
+      "DontAutoSwitchWhenInstalled": false
+    },
+    {
+      "Name": "AI Monitor 15 Auto 21",
       "DeviceType": 0,
       "Readonly": false,
       "AutoInstall": false,
@@ -392,6 +504,111 @@
       "States": [
         {
           "Image": "art/creset-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.dawidniedzwiedz.ai-monitor.gleft",
+      "Name": "Gemini · Remaining",
+      "Icon": "art/percent",
+      "Tooltip": "Refresh Gemini weekly quota in Antigravity CLI.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/gleft-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.dawidniedzwiedz.ai-monitor.gused",
+      "Name": "Gemini · Used",
+      "Icon": "art/percent",
+      "Tooltip": "Show remaining weekly quota.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/gused-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.dawidniedzwiedz.ai-monitor.greset",
+      "Name": "Gemini · Reset",
+      "Icon": "art/clock",
+      "Tooltip": "Show the local quota reset date and time.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/greset-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.dawidniedzwiedz.ai-monitor.gmodel",
+      "Name": "Gemini · Model",
+      "Icon": "art/model",
+      "Tooltip": "Refresh the last Gemini model in Antigravity CLI.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/gmodel-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.dawidniedzwiedz.ai-monitor.geffort",
+      "Name": "Gemini · Thinking",
+      "Icon": "art/level",
+      "Tooltip": "Show the effort reported by the model ID when available.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/geffort-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.dawidniedzwiedz.ai-monitor.gtime",
+      "Name": "Gemini · Task time",
+      "Icon": "art/clock",
+      "Tooltip": "Show estimated task duration from local events.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/gtime-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.dawidniedzwiedz.ai-monitor.gtokens",
+      "Name": "Gemini · Tokens",
+      "Icon": "art/tokens",
+      "Tooltip": "Inspect input, output, cache hits, total tokens and observed main calls.",
+      "Controllers": ["Keypad"],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "art/gtokens-key",
           "ShowTitle": false
         }
       ]

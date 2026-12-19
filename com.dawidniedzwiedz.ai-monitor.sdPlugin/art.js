@@ -46,6 +46,8 @@ function linesOf(s) {
 }
 function modelLabel(model) {
   if (!model) return ['—', ''];
+  const gemini = model.match(/^gemini-(?:[0-9.]+-)?(helium|hydrogen)(?:-|$)/i);
+  if (gemini) return ['Gemini', gemini[1][0].toUpperCase() + gemini[1].slice(1)];
   const c = model.match(/^claude-(haiku|opus|sonnet)-(\d+)(?:-(\d{1,2})(?:-|$))?/i);
   if (c) return [c[1][0].toUpperCase() + c[1].slice(1), c[2] + (c[3] ? '.' + c[3] : '')];
   const g = model.match(/^gpt-([\d.]+)(?:-(.+))?/i);
@@ -65,13 +67,14 @@ function elapsed(d, now) {
     ];
   return [two(Math.floor(sec / 60)) + ':' + two(sec % 60), 'min · sec'];
 }
+const mint = ['#022f2b', '#056248', '#0abd77', '#77ffbf', '#ceffe6'];
 const ocean = ['#051748', '#0644a3', '#089fea', '#68f3ff', '#c5f8ff'];
 const ember = ['#3c1030', '#9b2b21', '#f57124', '#ffd389', '#fff0d9'];
 function tile(key, d, now) {
   const { theme, role: type } = catalog.get(key);
   const a = (TAU * (now % 6000)) / 6000,
     live = d?.state === 'active';
-  const [ink, mid, base, glow, pale] = { ocean, ember }[theme];
+  const [ink, mid, base, glow, pale] = { ocean, ember, mint }[theme];
   const phase = a;
   let svg =
     begin +

@@ -149,7 +149,8 @@ function run(args, getUsage, Socket = WebSocket, TaskWorker = Worker, getBudget,
     for (const [context, key] of keys) {
       const detail = key.until > now;
       const second = detail && key.until - now <= 5000;
-      const id = (key.kind || 'status-' + key.action) + detail + second;
+      const id =
+        (key.kind || 'status-' + key.action + (key.settings.turnPage ?? '')) + detail + second;
       if (!cache.has(id)) {
         if (!key.kind) {
           cache.set(
@@ -254,7 +255,7 @@ function run(args, getUsage, Socket = WebSocket, TaskWorker = Worker, getBudget,
     } else if (event === 'keyDown' && keys.has(context)) {
       const key = keys.get(context);
       if (key.action === 'setup') return void setup.scan(context, true);
-      if (!key.kind) return;
+      if (!key.kind) return setup.changePage(key);
       const row = provider(key),
         { data, failed } = meters[row];
       if (!quota(key)) {

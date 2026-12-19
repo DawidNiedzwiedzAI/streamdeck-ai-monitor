@@ -7,7 +7,7 @@ const dir = '../com.dawidniedzwiedz.ai-monitor.sdPlugin/';
 const { catalog, selectKeys, modes } = require(dir + 'providers');
 const { ordered, target } = require(dir + 'setup');
 const { render } = require(dir + 'art');
-module.exports = function diagrams({ o, c, usage, usd, start }) {
+module.exports = function diagrams({ o, c, g, usage, usd, weekly, start }) {
   const w = 1480;
   const face = 'Arial, sans-serif';
   const write = (x, y, s, size = 25, color = '#aebfd2', weight = 400) =>
@@ -66,7 +66,8 @@ module.exports = function diagrams({ o, c, usage, usd, start }) {
   function key(kind, x, y, width) {
     if (!kind) return rect(x, y, width, width, width / 7, '#0e1621', '#283748');
     const { provider, group } = catalog.get(kind) || {};
-    const data = group === 'allowance' ? { o: usage, c: usd }[provider] : { o, c }[provider];
+    const data =
+      group === 'allowance' ? { o: usage, c: usd, g: weekly }[provider] : { o, c, g }[provider];
     const id = 'img' + ++serial;
     const inner = render(kind, data, start)
       .replace(/<svg[^>]*>|<\/svg>/g, '')
@@ -119,11 +120,12 @@ module.exports = function diagrams({ o, c, usage, usd, start }) {
     ['Codex only', 'Tasks and weekly limit', blue, { o: both }, 7],
     ['Claude Code only', 'Tasks and monthly budget', orange, { c: both }, 7],
     ['Claude Code only', 'Tasks, no supported budget', orange, { c: { tasks: true } }, 4],
-    ['Both providers', 'All four groups available', mint, full, 14],
+    ['Gemini only', 'Antigravity CLI · weekly limit', mint, { g: both }, 7],
+    ['All three providers', 'Tasks and limits', mint, { ...full, g: both }, 21],
   ];
   let y = 152;
   for (const [title, subtitle, color, data, n] of examples) {
-    const rows = n === 14 ? 2 : 1,
+    const rows = n === 21 ? 3 : 1,
       h = rows * 124 + 36,
       cy = y + h / 2;
     body += rect(30, y, 1420, h, 19, '#162131');
@@ -138,7 +140,7 @@ module.exports = function diagrams({ o, c, usage, usd, start }) {
   img('auto-setup', y + 60, body);
   const classic =
     write(52, 79, '15-key Stream Deck', 44, '#ffffff', 700) +
-    write(52, 127, 'Both providers  /  14 keys', 30, mint, 700) +
+    write(52, 127, 'Codex + Claude Code  /  14 keys', 30, mint, 700) +
     write(52, 211, 'First row', 25, blue, 700) +
     write(52, 249, 'Codex', 32, '#ffffff', 700) +
     write(52, 311, 'Second row', 25, orange, 700) +

@@ -24,6 +24,17 @@ const providers = [
     theme: 'ember',
     unit: 'monthlyCents',
   },
+  {
+    id: 'g',
+    name: 'Gemini (Antigravity CLI)',
+    session: 'gemini',
+    account: () => require('./gemini').geminiAccount(),
+    read: () => require('./gemini').readGemini(),
+    allowance: ['gleft', 'gused', 'greset'],
+    tasks: ['gmodel', 'geffort', 'gtime', 'gtokens'],
+    theme: 'mint',
+    unit: 'weeklyPercent',
+  },
 ];
 const catalog = new Map();
 for (const p of providers) {
