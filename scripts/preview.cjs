@@ -92,3 +92,5 @@ for (let i = 0; i < 48; i++) {
 }
 gif.finish();
 fs.writeFileSync('docs/preview.gif', gif.bytes());
+
+require('./layout-preview.cjs')({ o, c, usage, usd, start });

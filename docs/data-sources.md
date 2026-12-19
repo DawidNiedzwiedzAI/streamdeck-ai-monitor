@@ -1,5 +1,16 @@
 # Data sources and troubleshooting
 
+## Provider detection
+
+On the first appearance of the bundled Start key, the plugin requests its saved settings from Stream Deck and runs one discovery scan. You can repeat the scan by pressing Auto setup or choosing **Scan again** in the Providers panel. A scan runs in a separate worker. Providers are checked independently. Disabled providers are skipped entirely.
+
+1. The existing verified executable lookup is used for [Codex account/read](https://developers.openai.com/codex/app-server/) with explicit refresh off and [Claude Code auth status](https://code.claude.com/docs/en/cli-reference) with JSON output. An explicit signed-out response excludes the provider from automatic selection. Plan labels are optional. No provider credentials are read directly.
+2. A successful weekly or monthly reading adds the three allowance keys. Missing limits do not remove the four task keys when task history is available.
+3. The scanner uses the task readers below without token aggregation. It accepts a readable task if sign-in or an allowance is confirmed. If sign-in is unknown and no allowance is available, only an active task or a task started in the last 20 minutes qualifies. Historical files alone cannot identify a subscription. If needed, use Enabled to keep seven keys.
+4. The plugin asks Stream Deck to [switch to a bundled profile](https://docs.elgato.com/streamdeck/sdk/guides/profiles/). An empty first scan leaves Setup visible. A new scan from the panel waits for Apply. Automatic keys map a slot number to the selected action in plugin settings. The 14-key layouts use fixed actions, and the smaller layouts reuse templates by size. Neither path edits user profile files.
+
+A restart restores the existing layout. Sign in, run a task and scan again after changing providers, plans or installations. An unsupported plan or a temporary outage can reduce the proposed count. Review it before applying. Returning to the previous profile is always possible in the Stream Deck application.
+
 ## What runs when a key is visible
 
 The plugin registers with Stream Deck on its loopback WebSocket. SVG frames are sent to the Stream Deck software, which renders them on the device. Only relevant providers are polled. With no visible actions the renderer stops, the session worker exits and no new polls are scheduled. An already running usage check may finish.

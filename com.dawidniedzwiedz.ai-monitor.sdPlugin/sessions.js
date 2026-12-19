@@ -3,7 +3,7 @@
 const fs = require('node:fs'),
   path = require('node:path'),
   os = require('node:os');
-const { isMainThread, parentPort } = require('node:worker_threads');
+const { isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { ledger, ingestClaude, claudeTotals } = require('./claude-tokens');
 const { codexTotals } = require('./codex-tokens');
 const home = os.homedir();
@@ -242,11 +242,15 @@ function claude(
     withTokens ? (x) => claudeTotals(x.book, x.file) : null,
   );
 }
-if (!isMainThread) {
+module.exports = { best, codex, claude, ingest };
+if (!isMainThread && !workerData?.discovery) {
+  const readers = new Map(
+    require('./providers').providers.map((p) => [p.id, module.exports[p.session]]),
+  );
   parentPort.on('message', ({ providers, tokenRows }) => {
     for (const p of providers) {
       try {
-        const read = p === 'o' ? codex : claude;
+        const read = readers.get(p);
         parentPort.postMessage({ p, value: read(Date.now(), undefined, tokenRows.includes(p)) });
       } catch {
         parentPort.postMessage({ p, error: true });
@@ -255,4 +259,3 @@ if (!isMainThread) {
     parentPort.postMessage({ ready: true });
   });
 }
-module.exports = { best, codex, claude, ingest };

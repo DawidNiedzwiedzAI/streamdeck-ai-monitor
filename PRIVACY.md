@@ -6,14 +6,15 @@ AI Monitor is a free, open-source Stream Deck plugin. Its [source code](https://
 
 ## What happens on your computer
 
-- Visible keys determine which provider and data sources are used. A full profile activates both providers. To monitor only one, add just that provider's keys to an empty page.
+- The first Start profile, the Auto setup key and **Scan again** check enabled providers on this computer. For each, the plugin asks the verified local tool about sign-in and allowance availability and checks local task metadata. Account responses can contain identifying information. The adapter passes on only sign-in status and the plan name, and the panel shows recognized plan names only. Automatic detection does not read credential files.
+- During regular operation, only visible keys for enabled providers trigger new polls. **Disabled** stops further monitoring. An in-flight check may finish. To avoid a setup scan entirely, skip the Start profile and assign individual actions.
 - Task keys use local Codex or Claude Code session data. The plugin reads model names, effort, timestamps, status and, when requested, token counters and identifiers that relate calls and subagents. Parsing session files can involve sensitive conversation text. The plugin does not keep a transcript, display chat titles, send prompts to a model or transmit conversation content to the developer.
 - Allowance keys start the provider's installed command-line tool. It handles sign-in and may contact OpenAI or Anthropic under that provider's terms. The plugin does not open the provider's credential files. The plugin does not require you to enter an API key.
 - The plugin sends key images to Stream Deck over a local connection. People who can see your hardware, Stream Deck app or screen share may see usage figures, budgets, models and work activity. The plugin does not control how third-party apps store their own data.
 
 ## Retention and control
 
-AI Monitor keeps readings, counters and file offsets in memory. It does not create its own usage database. Changing pages stops new polling when no monitor keys are visible. A pending request may finish. Quit Stream Deck or remove the plugin to clear its running state. Remove imported profiles separately in Stream Deck if you no longer want the layout. To remove original session files or account history, use the relevant provider's controls.
+Stream Deck saves the provider modes, setup completion flag and selected action names by layout size in plugin settings on this computer. The plugin does not save account details, plan names or usage figures there. AI Monitor keeps readings, counters and file offsets in memory. It does not create its own usage database. Changing pages stops new polling when no monitor keys are visible. A pending request may finish. Quit Stream Deck or remove the plugin to clear its running state. Remove imported profiles separately in Stream Deck if you no longer want the layout. To remove original session files or account history, use the relevant provider's controls.
 
 ## Questions and support
 

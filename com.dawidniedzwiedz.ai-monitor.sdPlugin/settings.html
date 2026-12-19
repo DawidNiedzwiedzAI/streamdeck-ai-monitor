@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src ws://127.0.0.1:*"
+    />
+    <title>AI Monitor</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          12px/1.35 -apple-system,
+          'Segoe UI',
+          sans-serif;
+        color: #f1f3f5;
+      }
+      body {
+        margin: 4px 10px;
+        max-width: 440px;
+      }
+      header,
+      footer,
+      section {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      h1 {
+        font-size: 13px;
+        margin: 0;
+        font-weight: 600;
+      }
+      header span,
+      small,
+      p {
+        color: #c1c6cb;
+        font-size: 11px;
+      }
+      section {
+        margin: 4px 0 0;
+        border-radius: 6px;
+        padding: 4px 8px;
+        background: #ffffff0b;
+      }
+      label {
+        font-weight: 600;
+      }
+      label::before {
+        content: '';
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 100%;
+        margin-right: 7px;
+        background: #aeb6c4;
+      }
+      [data-id='o'] label::before {
+        background: #52c8ff;
+      }
+      [data-id='c'] label::before {
+        background: #ff9854;
+      }
+      select,
+      button {
+        font: inherit;
+        color: inherit;
+        background: #48494c;
+        border: none;
+        border-radius: 5px;
+        padding: 5px 8px;
+        cursor: pointer;
+      }
+      select {
+        min-width: 99px;
+      }
+      button {
+        flex: 1;
+        font-weight: 600;
+      }
+      button:enabled:hover,
+      select:enabled:hover {
+        background: #5b5e65;
+      }
+      #apply:enabled {
+        background: #1766c6;
+      }
+      #apply:enabled:hover {
+        background: #2178dc;
+      }
+      :disabled {
+        opacity: 0.52;
+        cursor: default;
+      }
+      small {
+        display: block;
+        margin-top: 1px;
+      }
+      p {
+        margin: 5px 0;
+      }
+    </style>
+    <script src="settings.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1>Providers</h1>
+      <span>Shared across local devices</span>
+    </header>
+    <main id="providers"></main>
+    <p id="message" role="status">Connecting to Stream Deck…</p>
+    <footer>
+      <button id="scan" disabled>Scan again</button
+      ><button id="apply" disabled>Apply layout</button>
+    </footer>
+  </body>
+</html>

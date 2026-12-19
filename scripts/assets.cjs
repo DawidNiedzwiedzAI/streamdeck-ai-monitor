@@ -34,6 +34,7 @@ icon(
 icon('clock', clock, 20);
 icon('percent', percent, 20);
 icon('category', meter);
+icon('setup', meter, 20);
 icon(
   'plugin',
   '<defs><linearGradient id="t" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#4af6ff"/><stop offset="0.5" stop-color="#0d52b9"/><stop offset="1" stop-color="#ff7928"/></linearGradient></defs><rect width="28" height="28" rx="5" fill="url(#t)"/>' +

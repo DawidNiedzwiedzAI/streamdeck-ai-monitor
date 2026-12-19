@@ -153,4 +153,22 @@ async function readMonthly() {
     );
   });
 }
-module.exports = { readMonthly, decode, nextMonth };
+function accountStatus(stdout) {
+  const data = JSON.parse(stdout);
+  if (typeof data.loggedIn !== 'boolean') throw Error('ACCOUNT');
+  return { signedIn: data.loggedIn, plan: data.subscriptionType };
+}
+async function claudeAccount() {
+  const binary = await verifiedBinary();
+  const result = await execute(binary, ['auth', 'status', '--json'], {
+    cwd: __dirname,
+    windowsHide: true,
+    timeout: 14000,
+    maxBuffer: 65536,
+  }).catch((e) => {
+    if (e.code === 1 && e.stdout) return { stdout: e.stdout };
+    throw Error('ACCOUNT');
+  });
+  return accountStatus(result.stdout);
+}
+module.exports = { readMonthly, decode, nextMonth, claudeAccount, accountStatus };

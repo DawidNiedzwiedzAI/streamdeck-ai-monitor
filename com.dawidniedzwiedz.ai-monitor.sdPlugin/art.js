@@ -1,6 +1,8 @@
 'use strict';
 const { TAU, two, round, begin, end, gradient, label, dot, star, wave } = require('./svg');
 const budget = require('./budget');
+const { catalog } = require('./providers');
+const { statusImage } = require('./setup');
 const safe = (s) =>
   String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 function width(s) {
@@ -66,11 +68,10 @@ function elapsed(d, now) {
 const ocean = ['#051748', '#0644a3', '#089fea', '#68f3ff', '#c5f8ff'];
 const ember = ['#3c1030', '#9b2b21', '#f57124', '#ffd389', '#fff0d9'];
 function tile(key, d, now) {
-  const o = key.startsWith('o'),
-    type = key.slice(1);
+  const { theme, role: type } = catalog.get(key);
   const a = (TAU * (now % 6000)) / 6000,
     live = d?.state === 'active';
-  const [ink, mid, base, glow, pale] = o ? ocean : ember;
+  const [ink, mid, base, glow, pale] = { ocean, ember }[theme];
   const phase = a;
   let svg =
     begin +
@@ -136,9 +137,9 @@ function tile(key, d, now) {
 }
 const { renderTokens } = require('./token-art');
 function render(kind, d, now, opts = {}) {
-  if (kind === 'otokens' || kind === 'ctokens') return renderTokens(kind, d, now, opts);
-  return ['cleft', 'ccash', 'creset', 'week', 'used', 'reset'].includes(kind)
-    ? budget.render(kind, d, now, opts)
-    : tile(kind, d, now);
+  if (kind === 'setup' || kind === 'slot') return statusImage(undefined, undefined, now);
+  const { role, group } = catalog.get(kind);
+  if (role === 'tokens') return renderTokens(kind, d, now, opts);
+  return group === 'allowance' ? budget.render(kind, d, now, opts) : tile(kind, d, now);
 }
 module.exports = { render, modelLabel, elapsed };
