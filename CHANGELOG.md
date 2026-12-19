@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0 · 2026-12-19
+
+- Added seven green keys for [Gemini in Google Antigravity CLI](README.md#gemini-in-antigravity-cli). Check the weekly quota, usage and reset independently of the model, thinking level, approximate duration and token count. The token key shows main transcript calls without a dollar estimate.
+- Extended automatic setup to three providers. A full XL layout uses 21 keys. On the 15-key model, NEXT and BACK connect two pages when the readings exceed one page.
+- Kept 1.6.0 action IDs and the optional fixed Codex and Claude Code profiles. After updating, use **Providers → Scan again → Apply layout** to include Gemini.
+- Added tests for all 64 task and limit combinations, CLI discovery, weekly resets, local token accounting and page switching. Updated the visual guide and privacy notice.
+
 ## 1.6.0 · 2026-12-19
 
 - Added automatic detection for Codex and Claude Code. The first Start profile checks sign-in, task history and supported allowances independently. On XL and 15-key devices, it opens a matching editable profile with only the required key slots.

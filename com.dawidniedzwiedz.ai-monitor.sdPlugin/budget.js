@@ -14,11 +14,23 @@ const {
   wave,
   countdown,
 } = require('./svg');
-function clock(ms, reset, t, detail, stale, blue) {
-  const bg = blue ? ['#06458a', '#138adc', '#65ebff'] : ['#8c270c', '#c04a21', '#ffac59'];
-  const dial = blue ? ['#091746', '#083883', '#1274be'] : ['#451325', '#852526', '#be4e19'];
-  const light = blue ? ['#6eeeff', '#f5fbff', '#a7efff'] : ['#ffbb77', '#fffcf6', '#fff2ab'];
-  const accent = blue ? '#c0f6ff' : '#ffe5b9';
+function clock(ms, reset, t, detail, stale, blue, green) {
+  const bg = green
+    ? ['#03423a', '#059868', '#60e9ad']
+    : blue
+      ? ['#06458a', '#138adc', '#65ebff']
+      : ['#8c270c', '#c04a21', '#ffac59'];
+  const dial = green
+    ? ['#022821', '#025843', '#018859']
+    : blue
+      ? ['#091746', '#083883', '#1274be']
+      : ['#451325', '#852526', '#be4e19'];
+  const light = green
+    ? ['#73ffad', '#f2fff9', '#a4ffef']
+    : blue
+      ? ['#6eeeff', '#f5fbff', '#a7efff']
+      : ['#ffbb77', '#fffcf6', '#fff2ab'];
+  const accent = green ? '#ceffe5' : blue ? '#c0f6ff' : '#ffe5b9';
   const a = TAU * t;
   let svg =
     begin +
@@ -86,19 +98,25 @@ function percent(left) {
 function frame(kind, data, now, opts = {}) {
   const t = (now % 6000) / 6000;
   const phase = TAU * t;
-  const { unit, role } = require('./providers').catalog.get(kind);
+  const { unit, role, theme } = require('./providers').catalog.get(kind);
   if (!['weeklyPercent', 'monthlyCents'].includes(unit)) throw Error('Unsupported allowance unit');
   const blue = unit === 'weeklyPercent';
   const secondary = role === 'used';
   const reset = role === 'reset';
-  const name = blue ? 'CODEX' : 'CLAUDE';
+  const green = theme === 'mint';
+  const name = green ? 'GEMINI' : blue ? 'CODEX' : 'CLAUDE';
   if (!data || now >= data.reset || now - data.readAt > 1800000) {
     const title = secondary ? (blue ? 'USED' : 'BUDGET') : reset ? 'RESET' : name;
     const msg = opts.busy ? '•••' : opts.error ? 'NO DATA' : '—';
     return (
       begin +
       '<defs>' +
-      gradient('bg', blue ? ['#072152', '#0c92df'] : ['#591a32', '#d5551c'], 1, 1) +
+      gradient(
+        'bg',
+        green ? ['#043b31', '#06ae6a'] : blue ? ['#072152', '#0c92df'] : ['#591a32', '#d5551c'],
+        1,
+        1,
+      ) +
       '</defs><rect width="144" height="144" fill="url(#bg)"/>' +
       label(title, 54, 23) +
       label(msg, 99, msg.length > 5 ? 17 : 43) +
@@ -106,24 +124,27 @@ function frame(kind, data, now, opts = {}) {
     );
   }
   const stale = opts.error || now - data.readAt > 10 * 60000;
-  if (reset) return clock(data.reset - now, new Date(data.reset), t, opts.detail, stale, blue);
+  if (reset)
+    return clock(data.reset - now, new Date(data.reset), t, opts.detail, stale, blue, green);
   const low = data.left <= 10,
     caution = data.left <= 25;
-  const [ink, mid, base, glow] = blue
-    ? secondary
-      ? ['#041843', '#0742a0', '#099fe2', '#6df6ff']
-      : low
-        ? ['#0a1351', '#3b43b9', '#0095e5', '#ffb785']
-        : caution
-          ? ['#082762', '#2254b6', '#08a7eb', '#ffe688']
-          : ['#081d57', '#0a55b2', '#0a9cee', '#5defff']
-    : secondary
-      ? ['#38152e', '#873023', '#e76e17', '#ffdc7f']
-      : low
-        ? ['#410c2d', '#9e1d3d', '#ea3d48', '#ffb18e']
-        : caution
-          ? ['#531338', '#a43324', '#fc771a', '#ffe299']
-          : ['#43244d', '#92302a', '#dc582d', '#ffe499'];
+  const [ink, mid, base, glow] = green
+    ? ['#012c24', '#02654d', '#0cbd73', low ? '#ffbf90' : caution ? '#ffe89a' : '#77ffbd']
+    : blue
+      ? secondary
+        ? ['#041843', '#0742a0', '#099fe2', '#6df6ff']
+        : low
+          ? ['#0a1351', '#3b43b9', '#0095e5', '#ffb785']
+          : caution
+            ? ['#082762', '#2254b6', '#08a7eb', '#ffe688']
+            : ['#081d57', '#0a55b2', '#0a9cee', '#5defff']
+      : secondary
+        ? ['#38152e', '#873023', '#e76e17', '#ffdc7f']
+        : low
+          ? ['#410c2d', '#9e1d3d', '#ea3d48', '#ffb18e']
+          : caution
+            ? ['#531338', '#a43324', '#fc771a', '#ffe299']
+            : ['#43244d', '#92302a', '#dc582d', '#ffe499'];
   let svg =
     begin +
     '<defs>' +
@@ -160,7 +181,7 @@ function frame(kind, data, now, opts = {}) {
           : name;
   svg +=
     '<rect x="21" y="13" width="102" height="29" rx="14.5" fill="' +
-    (blue ? '#041945' : '#260b24') +
+    (green ? '#012c24' : blue ? '#041945' : '#260b24') +
     '" opacity=".70"/>' +
     label(title, 35, 20);
   const amount = blue
@@ -189,7 +210,7 @@ function frame(kind, data, now, opts = {}) {
     svg += label('LEFT', 110, 16, blue ? '#ebfcff' : '#ffe9dc');
     svg +=
       '<rect x="18" y="117" width="108" height="10" rx="5" fill="' +
-      (blue ? '#00235b' : '#330826') +
+      (green ? '#003426' : blue ? '#00235b' : '#330826') +
       '" opacity=".85"/>';
     if (data.left > 0)
       svg += `<rect x="20" y="119" width="${Math.max(3, round(1.04 * data.left))}" height="6" rx="3" fill="${glow}"/>`;

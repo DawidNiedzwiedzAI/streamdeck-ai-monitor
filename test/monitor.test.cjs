@@ -110,13 +110,13 @@ test('Claude timer tracks actual turns, tool results and idle periods', (ctx) =>
 test('All keys animate and render valid SVG with or without data', () => {
   const done = { state: 'done', duration: 123456, model: 'claude-sonnet-4-6', effort: 'medium' };
   assert.deepEqual(modelLabel('gpt-5.4-mini'), ['GPT-5.4', 'Mini']);
-  assert.equal(manifest.Actions.length, 16);
+  assert.equal(manifest.Actions.length, 23);
   for (const act of manifest.Actions) {
     const k = act.UUID.split('.').pop();
     for (const opt of [{}, { detail: true }, { error: true }]) {
       const value = ['cleft', 'ccash', 'creset'].includes(k)
         ? c
-        : ['week', 'used', 'reset'].includes(k)
+        : ['week', 'used', 'reset', 'gleft', 'gused', 'greset'].includes(k)
           ? o
           : done;
       const frame = render(k, value, now, opt);
@@ -195,7 +195,7 @@ test('Stream Deck lifecycle, key actions and usage request throttling', async ()
     }),
   );
   const all = manifest.Actions.map((a) => a.UUID.split('.').pop()).filter(
-    (k) => !['slot', 'setup'].includes(k),
+    (k) => !['slot', 'setup'].includes(k) && !k.startsWith('g'),
   );
   try {
     all.forEach((k) => ws.receive('willAppear', k));
@@ -247,7 +247,7 @@ test('Each key and both token detail views rasterize on a 72px classic key', () 
   for (const action of manifest.Actions) {
     const k = action.UUID.split('.').pop();
     assert.deepEqual(action.Controllers, ['Keypad']);
-    const value = ['week', 'used', 'reset'].includes(k)
+    const value = ['week', 'used', 'reset', 'gleft', 'gused', 'greset'].includes(k)
       ? o
       : ['cleft', 'ccash', 'creset'].includes(k)
         ? c

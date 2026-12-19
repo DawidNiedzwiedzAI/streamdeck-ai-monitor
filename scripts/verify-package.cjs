@@ -37,6 +37,7 @@ async function verify() {
   assert.equal(manifest.Author, 'Dawid Niedzwiedz');
   for (const file of [
     'providers.js',
+    'gemini.js',
     'discovery.js',
     'setup.js',
     'settings.js',

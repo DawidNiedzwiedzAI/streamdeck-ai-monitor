@@ -22,13 +22,13 @@ function statusImage(title = 'SETUP', caption = 'Tap to scan', now = 0) {
     end
   );
 }
-function target(type, size) {
+function target(type, size, keys = []) {
   return manifest.Profiles.find(
     (p) =>
       p.DeviceType === type &&
       (size === 0
         ? p.AutoInstall
-        : size === 14
+        : size === 14 && !keys.some((k) => catalog.get(k)?.provider === 'g')
           ? !p.AutoInstall && !p.Name.includes(' Auto ')
           : p.Name.endsWith(' Auto ' + size)),
   )?.Name;
@@ -73,7 +73,29 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
     const info = catalog.get(kind);
     return info && config.modes[info.provider] !== 'disabled' ? kind : null;
   }
+  function changePage(k) {
+    const { size, turnPage } = k.settings;
+    if (
+      k.action !== 'slot' ||
+      ![0, 1].includes(turnPage) ||
+      typeOf(k) !== 0 ||
+      ![17, 18, 21].includes(size)
+    )
+      return;
+    send({
+      event: 'switchToProfile',
+      context: plugin,
+      device: k.device,
+      payload: { profile: target(0, size), page: turnPage },
+    });
+  }
   function status(k, now) {
+    if (k.action === 'slot' && [0, 1].includes(k.settings.turnPage))
+      return statusImage(
+        k.settings.turnPage ? 'NEXT' : 'BACK',
+        'Page ' + (k.settings.turnPage + 1),
+        now,
+      );
     if (!config) return statusImage('LOADING', 'Preferences', now);
     if (k.action === 'setup') {
       if (scanning) return statusImage('SCANNING', 'Please wait', now);
@@ -92,7 +114,7 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
     for (const context of inspectors) {
       const k = keys.get(context);
       if (!k) continue;
-      const supported = !!k.device && !!target(typeOf(k), selected.length);
+      const supported = !!k.device && !!target(typeOf(k), selected.length, selected);
       send({
         event: 'sendToPropertyInspector',
         context,
@@ -126,7 +148,7 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
     if (!k || !report || scanning) return;
     const list = selection(),
       size = list.length;
-    const profile = target(typeOf(k), size);
+    const profile = target(typeOf(k), size, list);
     if (!profile || !k.device || (!size && !allowEmpty)) return;
     if (size) config.layouts[size] = list;
     config.configured = true;
@@ -225,6 +247,7 @@ function createSetup({ plugin, send, keys, change, seed, detect = discover, devi
   }
   return {
     handle,
+    changePage,
     resolve,
     status,
     first,

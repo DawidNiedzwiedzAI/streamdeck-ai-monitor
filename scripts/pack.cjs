@@ -26,6 +26,7 @@ const files = [
   'macos.js',
   'plugin.js',
   'providers.js',
+  'gemini.js',
   'discovery.js',
   'setup.js',
   'settings.html',

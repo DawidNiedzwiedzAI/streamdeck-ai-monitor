@@ -81,15 +81,16 @@ test('Disabled means no account lookup, quota request or task read. Enabled rese
     return {};
   };
   const settings = modes({ o: 'disabled', c: 'enabled', x: 'invalid' });
-  assert.deepEqual(settings, { o: 'disabled', c: 'enabled' });
+  assert.deepEqual(settings, { o: 'disabled', c: 'enabled', g: 'auto' });
   const result = await inspect(settings, { sample: attempt }, [
     { id: 'o', session: 'sample', account: attempt, read: attempt },
   ]);
   assert.equal(touched, 0);
-  assert.deepEqual(selectKeys(result, settings), all.slice(7));
-  assert.deepEqual(await discover(modes({ o: 'disabled', c: 'disabled' })), {
+  assert.deepEqual(selectKeys(result, settings), all.slice(7, 14));
+  assert.deepEqual(await discover(modes({ o: 'disabled', c: 'disabled', g: 'disabled' })), {
     o: { login: 'disabled' },
     c: { login: 'disabled' },
+    g: { login: 'disabled' },
   });
 });
 test('Another provider can supply tasks independently without borrowing a quota reader', async () => {
@@ -144,12 +145,20 @@ test('Only setup is offered at install. Dynamic templates use unique, in-bounds 
   for (const [layout, { size, type, name }] of Object.entries(layouts)) {
     if (size === undefined) continue;
     const files = await unpack(await buildProfile(layout));
-    const page = [...files.values()]
+    const pages = [...files.values()]
       .map((x) => JSON.parse(x))
-      .find((p) => p.Controllers?.[0].Actions);
-    const items = Object.entries(page.Controllers[0].Actions);
+      .filter((p) => p.Controllers?.[0].Actions);
+    assert.equal(pages.length, type === 0 && size > 15 ? 2 : 1);
+    const items = pages.flatMap((page, i) => {
+      const keys = page.Controllers[0].Actions;
+      if (pages.length === 2) {
+        assert.deepEqual(keys['4,2'].Settings, { size, turnPage: 1 - i });
+        delete keys['4,2'];
+      }
+      return Object.entries(keys);
+    });
     assert.equal(items.length, size || 1);
-    assert.equal(target(type, size), name);
+    assert.equal(target(type, size, ['gmodel']), name);
     assert.equal(new Set(items.map(([, a]) => a.ActionID)).size, items.length);
     for (const [i, [position, a]] of items.entries()) {
       const [x, y] = position.split(',').map(Number);
@@ -340,4 +349,19 @@ test('A pending scan cannot override a new opt-out and no profile switch is issu
   h.ui('apply');
   assert.equal(h.last('sendToPropertyInspector').supported, false);
   assert.equal(h.messages('switchToProfile').length, 0);
+});
+test('Classic navigates between pages for 21 metrics and keeps Gemini on page two', async (t) => {
+  const h = host(t, async () => structuredClone({ o: full, c: full, g: full }), 0);
+  h.globals();
+  h.appear('setup', { starter: 0 });
+  await next();
+  const profile = target(0, 21);
+  assert.deepEqual(h.last('switchToProfile'), { profile });
+  assert.deepEqual(h.last('setGlobalSettings').layouts[21], all);
+  for (const turnPage of [1, 0]) {
+    h.appear('slot', { size: 21, turnPage }, 'nav');
+    h.emit('keyDown', 'nav', 'slot');
+    assert.deepEqual(h.last('switchToProfile'), { profile, page: turnPage });
+    h.emit('willDisappear', 'nav', 'slot');
+  }
 });

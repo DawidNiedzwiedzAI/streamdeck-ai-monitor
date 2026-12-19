@@ -242,7 +242,7 @@ function claude(
     withTokens ? (x) => claudeTotals(x.book, x.file) : null,
   );
 }
-module.exports = { best, codex, claude, ingest };
+module.exports = { best, codex, claude, ingest, gemini: require('./gemini').gemini };
 if (!isMainThread && !workerData?.discovery) {
   const readers = new Map(
     require('./providers').providers.map((p) => [p.id, module.exports[p.session]]),
