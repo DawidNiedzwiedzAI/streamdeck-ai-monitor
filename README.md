@@ -14,6 +14,8 @@ _Examples rendered by the plugin with fictional data. The XL has four rows. Only
 
 The first scan checks sign-in, local task history and supported limits separately for each provider. A plan name alone cannot tell us which readings are available.
 
+Starting with 1.8.1, **Providers** distinguishes **Pro**, **Pro (More)** and **Pro (Max)** for Codex. After updating, select an AI Monitor key and choose **Scan again** to see your plan. You can keep your current layout.
+
 | What the scan finds for one provider  | Keys added                                                                         |
 | ------------------------------------- | ---------------------------------------------------------------------------------- |
 | Local tasks and a supported allowance | All 7                                                                              |

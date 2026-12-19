@@ -9,6 +9,8 @@ On the first appearance of the bundled Start key, the plugin requests its saved 
 3. The scanner uses the task readers below without token aggregation. It accepts a readable task if sign-in or an allowance is confirmed. If sign-in is unknown and no allowance is available, only an active task or a task started in the last 20 minutes qualifies. Historical files alone cannot identify a subscription. If needed, use Enabled to keep seven keys.
 4. The plugin asks Stream Deck to [switch to a bundled profile](https://docs.elgato.com/streamdeck/sdk/guides/profiles/). An empty first scan leaves Setup visible. A new scan from the panel waits for Apply. Automatic keys map a slot number to the selected action in plugin settings. Only the original 14-key Codex and Claude Code pair uses fixed actions. Other combinations use templates by size. The 15-key templates for 17, 18 and 21 readings include two pages with navigation keys. The plugin never edits user profile files.
 
+The panel uses [Codex's plan names](https://github.com/openai/codex/blob/main/codex-rs/protocol/src/auth.rs) for the Pro family. It displays `prolite` as **Pro**, `pro` as **Pro (More)** and `promax` as **Pro (Max)**. Unknown labels are omitted. These labels do not change key selection, pricing or the weekly allowance.
+
 A restart restores the existing layout. Sign in, run a task and scan again after changing providers, plans or installations. An unsupported plan or a temporary outage can reduce the proposed count. Review it before applying. Returning to the previous profile is always possible in the Stream Deck application.
 
 ## What runs when a key is visible

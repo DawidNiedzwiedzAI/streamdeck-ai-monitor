@@ -37,6 +37,22 @@ test('Account adapters keep sign-in and plan only, including signed out and API-
   assert.equal(claude('{"loggedIn":false}').signedIn, false);
   assert.throws(() => claude('{}'));
 });
+test('Only Codex maps known Pro plan identifiers to public display names', async () => {
+  const check = (id, plan) =>
+    probe({ id, account: async () => ({ signedIn: true, plan }), read: async () => quota }, task);
+  for (const [plan, label] of [
+    ['prolite', 'Pro'],
+    ['PRO', 'Pro (More)'],
+    ['proMax', 'Pro (Max)'],
+  ]) {
+    const result = await check('o', plan);
+    assert.equal(result.plan, label);
+    assert.deepEqual(selectKeys({ o: result }, auto), all.slice(0, 7));
+  }
+  assert.equal((await check('c', 'pro')).plan, 'pro');
+  assert.equal((await check('c', 'prolite')).plan, null);
+  assert.equal((await check('o', 'unrecognized')).plan, null);
+});
 test('A provider can expose tasks without a supported plan, or limits without task files', async () => {
   const tasks = await probe({ account: signedIn, read: deny }, task);
   assert.deepEqual(selectKeys({ c: tasks }, auto), ['cmodel', 'ceffort', 'ctime', 'ctokens']);

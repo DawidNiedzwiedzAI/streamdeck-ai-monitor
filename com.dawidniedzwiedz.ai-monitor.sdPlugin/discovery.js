@@ -15,8 +15,16 @@ const knownPlans = new Set([
   'edu',
   'ultra',
 ]);
-function planName(plan) {
+// Match Codex's display names without forwarding arbitrary account values.
+// https://github.com/openai/codex/blob/main/codex-rs/protocol/src/auth.rs
+const codexProPlans = new Map([
+  ['prolite', 'Pro'],
+  ['pro', 'Pro (More)'],
+  ['promax', 'Pro (Max)'],
+]);
+function planName(plan, providerId) {
   const key = typeof plan === 'string' ? plan.toLowerCase() : '';
+  if (providerId === 'o' && codexProPlans.has(key)) return codexProPlans.get(key);
   return knownPlans.has(key) ? key : null;
 }
 
@@ -27,7 +35,7 @@ async function probe(provider, history, now = Date.now()) {
     if (account?.signedIn === false) return { ...info, login: 'signed out' };
     if (account?.signedIn === true) {
       info.login = 'signed in';
-      info.plan = planName(account.plan);
+      info.plan = planName(account.plan, provider.id);
     }
   } catch (e) {
     if (['NO_SIGNED_CLI', 'CODEX', 'SIGNATURE', 'ENOENT', 'PLATFORM'].includes(e.message))

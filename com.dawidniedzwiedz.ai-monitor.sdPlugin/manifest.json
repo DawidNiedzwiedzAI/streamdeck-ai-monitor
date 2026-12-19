@@ -4,7 +4,7 @@
   "Author": "Dawid Niedzwiedz",
   "Description": "Detect Codex, Claude Code and Gemini in Antigravity CLI. Monitor available limits, tasks, tokens and estimated API costs on Windows and macOS.",
   "URL": "https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor",
-  "Version": "1.8.0.0",
+  "Version": "1.8.1.0",
   "SDKVersion": 2,
   "Software": {
     "MinimumVersion": "7.1"

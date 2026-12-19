@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1 · 2026-12-19
+
+- Fixed missing or ambiguous Codex Pro labels in **Providers**. The panel now shows **Pro**, **Pro (More)** or **Pro (Max)** using the names reported by Codex.
+- Existing keys, layouts, quotas and cost calculations are unchanged. Select any AI Monitor key and choose **Scan again** to refresh the label.
+
 ## 1.8.0 · 2026-12-19
 
 - The green **Gemini · Tokens & cost** key shows a standard USD API estimate for Helium, Hydrogen, Neon and Carbon. Press it to see the breakdown, exact total and call count. Existing 1.7.0 keys and profiles work without a rescan.
