@@ -6,7 +6,8 @@ This repository ships one Stream Deck plugin for Windows and macOS, AI Monitor, 
 
 Read `README.md`, `docs/data-sources.md` and the latest entry in `CHANGELOG.md`. Check `git status` and the current branch before editing. The runnable source is the `com.dawidniedzwiedz.ai-monitor.sdPlugin/` directory. The folder and action UUIDs are stable installation identifiers. Renaming them breaks saved key assignments.
 
-- `manifest.json` declares fourteen independent keypad actions. The suggested layout is seven blue Codex keys and seven orange Claude Code keys. All labels, documentation and comments are English.
+- `manifest.json` declares fourteen fixed actions, a Setup key and a hidden dynamic slot. The suggested layout is seven blue Codex keys and seven orange Claude Code keys. All labels, documentation and comments are English.
+- `providers.js` maps provider IDs to adapters and key metadata. `discovery.js` checks supported capabilities. `setup.js` selects bundled profiles and connects the Providers panel in `settings.html` to the runtime. Keep saved settings free of account and usage data.
 - `plugin.js` handles Stream Deck events, the localhost socket, visible-key scheduling, backoff and the task worker. Provider codes `o` and `c` mean Codex and Claude.
 - `usage.js` reads the weekly Codex quota. `meter.js` reads the monthly Claude Code Enterprise USD allowance. Keep percentages and integer cents separate. Keep Windows Store and Authenticode checks on Windows. On macOS, `macos.js` verifies resolved native CLIs with pinned Developer ID requirements. Never fall back to an arbitrary executable on PATH. Keep shared accounting and rendering independent of the platform.
 - `sessions.js` runs local, read-only adapters in a worker. It selects a recent active user turn or the last completed task. Keep task display independent of usage availability.
@@ -25,4 +26,4 @@ Run `npm ci --ignore-scripts` with Node 24, then `npm run check` and `npm run pa
 
 ## Extending the provider list
 
-Keep one shared renderer and one lifecycle. For a third service, first replace binary provider selection with an explicit provider registry and action metadata. Do not infer the new service from the absence of another provider. Give it a dedicated adapter, independent polling state and fixtures. Model missing capabilities explicitly. Never invent monetary or token equivalents. A separate distribution makes sense if permissions or installation requirements diverge.
+Keep one shared renderer and one lifecycle. For a third service, extend the registry, action metadata, layouts and capability tests described in CONTRIBUTING.md. Do not infer the new service from the absence of another provider. Give it a dedicated adapter, independent polling state and fixtures. Model missing capabilities explicitly. Never invent monetary or token equivalents. A separate distribution makes sense if permissions or installation requirements diverge.

@@ -47,7 +47,15 @@ function weekly(result, now = Date.now()) {
   return { left: Math.max(0, 100 - Math.round(w.usedPercent)), reset, readAt: now };
 }
 
-async function readWeekly() {
+function accountStatus(result) {
+  const account = result?.account;
+  if (account === null) return { signedIn: false };
+  if (typeof account?.type !== 'string') throw Error('ACCOUNT');
+  return { signedIn: true, plan: account.planType };
+}
+const readWeekly = () => request(false);
+const codexAccount = () => request(true);
+async function request(account) {
   const exe = await findCodex();
   return new Promise((resolve, reject) => {
     const child = spawn(exe, ['app-server', '--listen', 'stdio://'], {
@@ -89,10 +97,14 @@ async function readWeekly() {
       if (m.error) return finish(Error('RPC'));
       if (m.id === 1) {
         send({ method: 'initialized' });
-        send({ id: 2, method: 'account/rateLimits/read' });
+        send(
+          account
+            ? { id: 2, method: 'account/read', params: { refreshToken: false } }
+            : { id: 2, method: 'account/rateLimits/read' },
+        );
       } else {
         try {
-          finish(null, weekly(m.result));
+          finish(null, account ? accountStatus(m.result) : weekly(m.result));
         } catch (error) {
           finish(error);
         }
@@ -105,4 +117,4 @@ async function readWeekly() {
     });
   });
 }
-module.exports = { readWeekly, weekly };
+module.exports = { readWeekly, weekly, codexAccount, accountStatus };

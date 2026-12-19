@@ -25,6 +25,26 @@ const layouts = {
     ],
   },
 };
+// Use a single template per capacity, independent of provider identity.
+for (const [family, type] of [
+  ['xl', 2],
+  ['classic', 0],
+]) {
+  for (const entry of manifest.Profiles.filter(
+    (p) => p.DeviceType === type && p.Name !== layouts[family].name,
+  )) {
+    const size = entry.AutoInstall ? 0 : Number(entry.Name.split(' ').pop());
+    const model = layouts[family].model;
+    const split = type === 2 ? { 6: 3, 8: 4, 10: 7, 11: 7 }[size] || size : 5;
+    const rows = [];
+    if (!size) rows.push(['setup']);
+    for (let i = 0; i < size; i++) {
+      const row = Math.floor(i / split);
+      (rows[row] ??= []).push('slot');
+    }
+    layouts[family + '-' + (size || 'start')] = { name: entry.Name, model, rows, size, type };
+  }
+}
 const profileFiles = Object.values(layouts).map((layout) => layout.name + '.streamDeckProfile');
 
 // Synthetic, stable IDs. Never read or package an exported user profile.
@@ -38,22 +58,24 @@ function identifier(layout, label) {
 }
 
 async function buildProfile(layout) {
-  const { rows, name, model } = layouts[layout];
+  const { rows, name, model, size, type } = layouts[layout];
   const id = (label) => identifier(layout, label);
   const { Name, UUID, Version } = manifest;
   const actions = {};
+  let slot = 0;
   for (const [y, row] of rows.entries()) {
     for (const [x, key] of row.entries()) {
       if (!key) continue;
       const action = manifest.Actions.find((a) => a.UUID === UUID + '.' + key);
       if (!action) throw Error('Missing profile action ' + key);
       actions[x + ',' + y] = {
-        ActionID: id(key),
+        ActionID: id(key === 'slot' ? key + slot : key),
         LinkedTitle: true,
         Name: action.Name,
         Plugin: { Name, UUID, Version },
         Resources: null,
-        Settings: {},
+        Settings:
+          key === 'slot' ? { size, slot: slot++ } : key === 'setup' ? { starter: type } : {},
         State: 0,
         States: [{ ShowTitle: false }],
         UUID: action.UUID,

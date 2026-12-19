@@ -1,6 +1,13 @@
 # Changelog
 
-## 1.5.0 · Marketplace candidate
+## 1.6.0 · 2026-12-19
+
+- Added automatic detection for Codex and Claude Code. The first Start profile checks sign-in, task history and supported allowances independently. On XL and 15-key devices, it opens a matching editable profile with only the required key slots.
+- Added a Providers panel to every action, with Automatic, Enabled and Disabled preferences, a scan preview and an explicit layout switch. The optional Auto setup key can re-scan directly from the device.
+- Kept the original 14 individual actions and full layouts from 1.5.0. Upgrades from 1.4.0 or earlier require a separate installation and profile. [Read the migration guide](README.md#moving-from-140-or-earlier).
+- Added a shared registry, tests for missing providers and all layout capacities, and visual setup examples. The available providers are Codex and Claude Code.
+
+## 1.5.0 · Unreleased candidate
 
 - Changed the plugin and action UUID prefix from `pl.local.duometer` to `com.dawidniedzwiedz.ai-monitor`. This is a separate installation. Follow the [migration steps](README.md#moving-from-140-or-earlier) before removing the old plugin.
 - Added a 15-key profile with all fourteen actions and a free center key on the bottom row. Kept the two-row XL layout under the new plugin identity.

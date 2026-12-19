@@ -15,10 +15,11 @@ function money(n) {
   return '~$' + (n >= 1000 ? compact(n) : n.toFixed(2));
 }
 function renderTokens(kind, task, now, opts = {}) {
-  const blue = kind === 'otokens';
-  const [ink, mid, base, light, pale] = blue
-    ? ['#051945', '#0645a2', '#08a5e8', '#5ffaff', '#d6ffff']
-    : ['#44102c', '#a6331b', '#fb7722', '#ffdb71', '#fff1cb'];
+  const { theme } = require('./providers').catalog.get(kind);
+  const [ink, mid, base, light, pale] = {
+    ocean: ['#051945', '#0645a2', '#08a5e8', '#5ffaff', '#d6ffff'],
+    ember: ['#44102c', '#a6331b', '#fb7722', '#ffdb71', '#fff1cb'],
+  }[theme];
   const t = (now % 6000) / 6000,
     a = TAU * t;
   const active = task?.state === 'active',

@@ -1,16 +1,35 @@
 # AI Monitor for Stream Deck
 
-**See how many tokens a task uses, how long it takes and how much of your allowance remains.** Put Codex on the blue row and Claude Code on the orange row, or pick just the keys you use.
+**Auto setup detects Codex and Claude Code on this computer and picks a layout for the data it can read.** Track time, tokens, estimated cost and remaining limits on Windows and macOS. You can use either provider on its own.
 
 [**Download for Windows and macOS**](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/latest) · [Setup](#setup) · [Privacy](PRIVACY.md) · [Data sources](docs/data-sources.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
 
-![Fourteen animated Stream Deck keys showing Codex and Claude Code usage, reset clocks, models, effort, task timers, token counts and estimated costs](docs/preview.gif)
+[**First install**](#setup) · [**Add a provider or change a plan**](#add-a-provider-or-change-a-plan) · [**Upgrading from 1.4.0**](#moving-from-140-or-earlier)
 
-_Example values. [View the still image](docs/preview.png)._
+![Four automatic layouts on XL. Codex alone takes seven keys. Claude Code takes seven with an Enterprise budget or four with only task history. Both full rows take fourteen.](docs/auto-setup.png)
+
+_Examples rendered by the plugin with fictional data. The XL has four rows. Only the occupied rows are shown._
+
+## How automatic detection works
+
+The first scan checks sign-in, local task history and supported limits separately for each provider. A plan name alone cannot tell us which readings are available.
+
+| What the scan finds for one provider  | Keys added                                                                           |
+| ------------------------------------- | ------------------------------------------------------------------------------------ |
+| Local tasks and a supported allowance | All 7                                                                                |
+| Tasks without a supported allowance   | 4 · Model, Thinking, Task time, Tokens & cost                                        |
+| An allowance without local tasks      | 3 · Remaining, Used or Budget, Reset                                                 |
+| No usable source                      | None for that provider. If neither is available, the single Setup key stays visible. |
+
+For example, Codex with a weekly limit and local history plus Claude Code with tasks only gives **11 keys**. A missing Claude Enterprise budget does not hide Claude's token counter. Individual fields can still be blank if the selected task has no matching event.
 
 AI Monitor is free and open source. The [complete plugin code](com.dawidniedzwiedz.ai-monitor.sdPlugin/), [profile generator](scripts/profile.cjs) and [tests](test/) are available here under the MIT license.
 
 ## What each key does
+
+![Animated example showing task time, model, effort, token totals and limits for both providers](docs/preview.gif)
+
+_[View the still image](docs/preview.png)._
 
 | Key               | Codex                         | Claude Code                   | Press to                                                     |
 | ----------------- | ----------------------------- | ----------------------------- | ------------------------------------------------------------ |
@@ -28,25 +47,43 @@ AI Monitor is free and open source. The [complete plugin code](com.dawidniedzwie
 
 ## Setup
 
-**Version note.** The 1.5.0 source is a Marketplace candidate. The [1.4.0 release](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/tag/v1.4.0) includes the XL profile only. Check the version on the download page before following the 1.5.0 instructions.
-
 1. Install **Elgato Stream Deck 7.1 or later**. The plugin uses its bundled Node.js 24 runtime. Check [Elgato’s system requirements](https://help.elgato.com/hc/en-us/articles/34512594204049-Elgato-Stream-Deck-Software-System-Requirements) for your version. The plugin manifest allows Windows 10 or later and macOS 13 or later. The host app and provider tools may require a newer system.
 2. Run a task locally with Codex or Claude Code. The **Tokens & cost**, **Task time**, **Model** and **Thinking** keys use local history. To also see allowances, sign in with the appropriate tools below. Either provider can be used on its own.
 3. Connect the device and open Stream Deck. Download the `.streamDeckPlugin` installer from the [latest release](https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor/releases/latest). Open it and choose **Install**. The same file works on Windows and macOS.
-4. On first installation, select **Install Profile(s)** if prompted. The 1.5.0 installer includes **AI Monitor XL** for Stream Deck XL and **AI Monitor 15** for the classic 15-key family. Select your profile from the device menu if needed.
-5. For a custom layout or a smaller keypad, drag keys from **Actions → AI Monitor**. Start with **Remaining**, **Task time** and **Tokens & cost** for each provider. Actions use LCD keys only. There are no dial, touch strip or pedal controls.
+4. On a **Stream Deck XL** or **15-key Stream Deck**, choose **Install Profile(s)** to open the one-key **Start** profile. Keep it visible during the first scan. Stream Deck may prompt you **a second time** to install the matching editable layout. Accept that prompt to open your keys.
+5. If you skipped the prompt, import the matching `xl-start` or `classic-start` file from the release. You can also drag **Actions → AI Monitor → Auto setup** to a free key and press it. If Setup stays visible, sign in, run a local task and press it again.
+
+On smaller devices, add individual actions to a custom page. Start with **Remaining**, **Task time** and **Tokens & cost**. Only LCD keys are supported. Automatic profile switching is available for XL and 15-key models.
+
+### Add a provider or change a plan
+
+**No computer restart is required.** The first Start profile scans automatically. Later, the saved layout stays in place across restarts, sign-outs and temporary network failures. Normal counter refreshes do not rearrange your keys.
+
+1. Sign in to the newly supported tool and finish a task on this computer.
+2. In the Stream Deck app, click **any AI Monitor key** to open **Providers**. Choose **Scan again**. Review the available task and limit indicators and the proposed key count.
+3. Choose **Apply layout** and accept the profile prompt if it appears. To leave your current layout in place, skip Apply.
+
+**Prefer a hardware shortcut?** Drag **Auto setup** to a free key, for example the bottom-right key on XL. Pressing it scans and switches directly if a layout is available. You can also return to **Start** and press **Setup**. The shortcut is optional, so a full 15-key layout still has a spare key. Pressing **Remaining** only refreshes that provider's allowance.
+
+| Providers setting | Effect                                                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Automatic**     | Select the groups that the scan can read.                                                                               |
+| **Enabled**       | Reserve all seven keys even when a reading is unavailable. Missing data can show a dash or **NO DATA**.                 |
+| **Disabled**      | Stop monitoring this provider and exclude it from future scans. Scan and apply to reclaim its keys in a smaller layout. |
+
+Preferences take effect immediately across this computer's Stream Deck devices. Applying selects a bundled profile on the chosen device. Your custom profiles stay intact. Automatic keys in layouts of the same size share their assignments on this computer. Use fixed individual actions if you need different providers on different devices. New services require a plugin version with an adapter for that service. Version 1.6.0 supports **Codex and Claude Code**.
 
 ### Moving from 1.4.0 or earlier
 
-Version 1.5.0 uses a new plugin ID, `com.dawidniedzwiedz.ai-monitor`, to identify the author and product. Stream Deck treats the old `pl.local.duometer` build and this one as separate plugins. Existing keys do not migrate automatically.
+Version 1.6.0 uses a new plugin ID, `com.dawidniedzwiedz.ai-monitor`, to identify the author and product. Stream Deck treats the old `pl.local.duometer` build and this one as separate plugins. Existing keys do not migrate automatically.
 
 1. Back up your profiles in Stream Deck. Keep your old installation while checking the new one.
-2. Install the new plugin and select its matching profile. If you skipped the prompt, open the matching `.streamDeckProfile` from the same build once. For a custom page, reassign each old action to its new equivalent on a copy of the page.
+2. Install the new plugin and follow the Start profile prompts. The optional `xl` and `classic` files without `-start` install the fixed 14-key layout directly. For a custom page, reassign each old action to its new equivalent on a copy of the page.
 3. Check that the counters update on the new page. Only remove the old plugin after you have verified that no layout you still need depends on it. If you need to roll back, select your old profile with the original plugin installed.
 
 ### Stream Deck XL layout
 
-The first two rows follow the preview above. The eighth column and the bottom two rows stay free, leaving 18 keys for your own shortcuts.
+With both providers fully available, the first two rows follow the animated preview above. The eighth column and the bottom two rows stay free, leaving 18 keys for your own shortcuts.
 
 | Row                  | 1         | 2      | 3     | 4     | 5        | 6         | 7             |
 | -------------------- | --------- | ------ | ----- | ----- | -------- | --------- | ------------- |
@@ -55,7 +92,9 @@ The first two rows follow the preview above. The eighth column and the bottom tw
 
 ### 15-key layout
 
-The [15-key family](https://docs.elgato.com/streamdeck/hid/stream-deck-classic/) uses a 5 × 3 grid. The first two rows keep the same functions in matching columns. The bottom row has a free center key.
+![Both services on the classic 15-key layout, with a free key in the bottom center](docs/classic-layout.png)
+
+The [15-key family](https://docs.elgato.com/streamdeck/hid/stream-deck-classic/) uses a 5 × 3 grid. In the full layout, the first two rows keep the same functions in matching columns. The bottom row has a free center key.
 
 | Row         | 1          | 2              | 3     | 4               | 5             |
 | ----------- | ---------- | -------------- | ----- | --------------- | ------------- |
@@ -63,9 +102,9 @@ The [15-key family](https://docs.elgato.com/streamdeck/hid/stream-deck-classic/)
 | Claude Code | Remaining  | Reset          | Model | Task time       | Tokens & cost |
 | Extra       | Codex Used | Codex Thinking | Free  | Claude Thinking | Claude Budget |
 
-**What was tested.** The 1.4.0 installer and live readings were tested with a connected Stream Deck XL on Apple silicon and Stream Deck 8.0. The 1.5.0 candidate was tested on macOS with real local provider data and simulated Stream Deck events. Automated tests verify both profile layouts and render the actions at 72 × 72 pixels. We have not tested a physical 15-key unit or a physical Windows setup. CI checks the installer on Windows and macOS.
+**What was tested.** On macOS with a connected Stream Deck XL, we installed the Start profile, verified live readings, switched to seven keys for each provider individually, then restored both rows using the Providers panel. The single-provider checks used the Disabled setting. Automated tests cover Windows and macOS, all 16 combinations of task and allowance availability, both device layouts, and 72 × 72 rendering. The Windows and 15-key tests did not use physical hardware.
 
-**Switching computers?** Repeat the installation on each computer. The profile only assigns keys. It contains no account details, device serial number or session history. While the full layout is visible, the plugin checks both providers. You can remove either row.
+**Switching computers?** Install and scan on each computer separately. The profiles contain no account details, device serial number or session history.
 
 ### Allowance requirements
 

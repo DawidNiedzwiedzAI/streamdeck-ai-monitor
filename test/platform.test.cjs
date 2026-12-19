@@ -144,6 +144,10 @@ if (process.platform === 'win32') {
       },
       {
         [promisify.custom]: async (file, args) => {
+          if (file === claude) {
+            assert.deepEqual(args, ['auth', 'status', '--json']);
+            return { stdout: JSON.stringify({ loggedIn: true, subscriptionType: 'pro' }) };
+          }
           assert.equal(file, powershell);
           const query = args.at(-1);
           if (query.includes('Get-AppxPackage')) {
@@ -161,8 +165,14 @@ if (process.platform === 'win32') {
       spawns.push([file, args]);
       throw Error('mock spawn');
     });
-    const { readWeekly } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/usage');
-    const { readMonthly } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/meter');
+    const {
+      readWeekly,
+      codexAccount,
+    } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/usage');
+    const {
+      readMonthly,
+      claudeAccount,
+    } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/meter');
     t.mock.method(fs, 'existsSync', (file) => file === codex);
     t.mock.method(fs.promises, 'stat', async (file) => {
       assert.equal(file, claude);
@@ -171,6 +181,9 @@ if (process.platform === 'win32') {
     await assert.rejects(readWeekly(), /mock spawn/);
     await assert.rejects(readMonthly(), /mock spawn/);
     assert.deepEqual(spawns[0], [codex, ['app-server', '--listen', 'stdio://']]);
+    await assert.rejects(codexAccount(), /mock spawn/);
+    assert.deepEqual(spawns[2], [codex, ['app-server', '--listen', 'stdio://']]);
+    assert.deepEqual(await claudeAccount(), { signedIn: true, plan: 'pro' });
     assert.equal(spawns[1][0], claude);
     assert.ok(spawns[1][1].includes('--safe-mode'));
     assert.ok(spawns[1][1].includes('--no-session-persistence'));

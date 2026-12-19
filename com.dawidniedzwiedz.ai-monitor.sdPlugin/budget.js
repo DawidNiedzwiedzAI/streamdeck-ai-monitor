@@ -86,9 +86,11 @@ function percent(left) {
 function frame(kind, data, now, opts = {}) {
   const t = (now % 6000) / 6000;
   const phase = TAU * t;
-  const blue = ['week', 'used', 'reset'].includes(kind);
-  const secondary = kind === 'ccash' || kind === 'used';
-  const reset = kind === 'creset' || kind === 'reset';
+  const { unit, role } = require('./providers').catalog.get(kind);
+  if (!['weeklyPercent', 'monthlyCents'].includes(unit)) throw Error('Unsupported allowance unit');
+  const blue = unit === 'weeklyPercent';
+  const secondary = role === 'used';
+  const reset = role === 'reset';
   const name = blue ? 'CODEX' : 'CLAUDE';
   if (!data || now >= data.reset || now - data.readAt > 1800000) {
     const title = secondary ? (blue ? 'USED' : 'BUDGET') : reset ? 'RESET' : name;

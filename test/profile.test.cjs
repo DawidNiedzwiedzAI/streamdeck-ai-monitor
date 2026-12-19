@@ -76,6 +76,8 @@ for (const [layout, model, type, rows] of [
       Object.values(actions)
         .map((a) => a.UUID)
         .sort(),
-      manifest.Actions.map((a) => a.UUID).sort(),
+      manifest.Actions.filter((a) => !['slot', 'setup'].includes(a.UUID.split('.').pop()))
+        .map((a) => a.UUID)
+        .sort(),
     );
   });

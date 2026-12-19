@@ -25,6 +25,12 @@ const files = [
   'meter.js',
   'macos.js',
   'plugin.js',
+  'providers.js',
+  'discovery.js',
+  'setup.js',
+  'settings.html',
+  'settings.js',
+  'art/setup.svg',
   'sessions.js',
   'pricing.js',
   'codex-tokens.js',
@@ -41,7 +47,7 @@ const files = [
 ];
 fs.mkdirSync(path.join(staged, 'art'), { recursive: true });
 for (const f of files) {
-  if (!profileFiles.includes(f) && !/^(art\/)?[a-zA-Z0-9@-]+\.(js|json|png|svg|txt)$/.test(f))
+  if (!profileFiles.includes(f) && !/^(art\/)?[a-zA-Z0-9@-]+\.(js|json|png|svg|txt|html)$/.test(f))
     throw new Error('Invalid asset path');
   fs.copyFileSync(path.join(plugin, f), path.join(staged, f), fs.constants.COPYFILE_EXCL);
 }
@@ -54,10 +60,12 @@ const built = path.join(temp, manifest.UUID + '.streamDeckPlugin');
 const file = name + '-' + version + '.streamDeckPlugin';
 const assets = [
   [file, fs.readFileSync(built)],
-  ...Object.keys(layouts).map((layout, i) => [
-    name + '-' + layout + '-' + version + '.streamDeckProfile',
-    fs.readFileSync(path.join(staged, profileFiles[i])),
-  ]),
+  ...Object.keys(layouts)
+    .filter((k) => layouts[k].size === undefined || layouts[k].size === 0)
+    .map((layout) => [
+      name + '-' + layout + '-' + version + '.streamDeckProfile',
+      fs.readFileSync(path.join(staged, layouts[layout].name + '.streamDeckProfile')),
+    ]),
 ];
 let hashes = '';
 for (const [filename, bytes] of assets) {

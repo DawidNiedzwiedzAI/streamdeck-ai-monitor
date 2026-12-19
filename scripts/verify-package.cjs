@@ -31,32 +31,44 @@ async function verify() {
   const manifest = JSON.parse(plugin.get(root + 'manifest.json'));
   assert.equal(manifest.Version, version + '.0');
   assert.deepEqual(manifest.OS.map((o) => o.Platform).sort(), ['mac', 'windows']);
-  const { buildProfile } = require('./profile.cjs');
-  assert.equal(manifest.Profiles.length, 2);
+  const { buildProfile, layouts } = require('./profile.cjs');
+  assert.equal(manifest.Profiles.length, Object.keys(layouts).length);
   assert.equal(manifest.UUID + '.sdPlugin/', root);
   assert.equal(manifest.Author, 'Dawid Niedzwiedz');
-  for (const [layout, Name, DeviceType] of [
-    ['xl', 'AI Monitor XL', 2],
-    ['classic', 'AI Monitor 15', 0],
-  ]) {
+  for (const file of [
+    'providers.js',
+    'discovery.js',
+    'setup.js',
+    'settings.js',
+    manifest.PropertyInspectorPath,
+    'plugin.js',
+    'sessions.js',
+  ])
+    assert.deepEqual(plugin.get(root + file), fs.readFileSync(root + file));
+  for (const [layout, { name: Name, size }] of Object.entries(layouts)) {
     assert.deepEqual(
-      manifest.Profiles.find((p) => p.DeviceType === DeviceType),
+      manifest.Profiles.find((p) => p.Name === Name),
       {
         Name,
-        DeviceType,
-        AutoInstall: true,
+        DeviceType: layout.startsWith('xl') ? 2 : 0,
+        AutoInstall: size === 0,
         DontAutoSwitchWhenInstalled: false,
         Readonly: false,
       },
     );
     const bundled = plugin.get(root + Name + '.streamDeckProfile');
-    assert.deepEqual(
-      bundled,
-      fs.readFileSync('dist/' + name + '-' + layout + '-' + version + '.streamDeckProfile'),
-    );
+    if (!size)
+      assert.deepEqual(
+        bundled,
+        fs.readFileSync('dist/' + name + '-' + layout + '-' + version + '.streamDeckProfile'),
+      );
     assert.deepEqual(bundled, Buffer.from(await buildProfile(layout)));
-    console.log('Verified the bundled ' + Name + ' profile and standalone copy.');
   }
+  console.log(
+    'Verified all ' +
+      manifest.Profiles.length +
+      ' profile templates, standalone copies and runtime files.',
+  );
 }
 if (require.main === module) verify();
 module.exports = { unpack };
