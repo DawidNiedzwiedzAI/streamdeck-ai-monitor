@@ -1,5 +1,5 @@
 'use strict';
-// Standard USD per million text tokens, checked 2026-12-18. See docs/token-cost.md.
+// Standard USD per million text tokens, checked 2026-12-19. See docs/token-cost.md.
 // [uncached input, cache read, output, short write, long write]
 const openAI = new Map([
   ['gpt-6.3-astra', [8, 0.4, 40, 10, 20]],
@@ -19,6 +19,13 @@ const anthropic = new Map([
   ['claude-sonnet-5', [2, 0.2, 10, 2.5, 4]],
   ...['4-6', '4-5'].map((v) => ['claude-sonnet-' + v, [3, 0.3, 15, 3.75, 6]]),
   ['claude-haiku-4-5', [1, 0.1, 5, 1.25, 2]],
+]);
+// Google AI Studio Standard. Recheck Gemini 4 cache writes on 2027-01-12.
+const google = new Map([
+  ['gemini-helium', [1.5, 0.075, 7.5]],
+  ['gemini-4-hydrogen', [1.5, 0.075, 7.5]],
+  ['gemini-4-neon', [3, 0.15, 15]],
+  ['gemini-4-carbon', [4, 0.2, 20]],
 ]);
 const count = (v) => Number.isSafeInteger(v) && v >= 0;
 function quote(rates, plain, read, output, write = 0, long = 0) {
@@ -65,6 +72,13 @@ function claudeRate(model, u) {
     return quote(undefined, u.input_tokens, read, u.output_tokens, write);
   return quote(r, u.input_tokens, read, u.output_tokens, write - long, long);
 }
+function geminiRate(model, u) {
+  if (!u) return null;
+  const { input_tokens: input, output_tokens: output, cache_read_tokens: read = 0 } = u;
+  if (![input, output, read].every(count) || read > input || !count(input + output)) return null;
+  // Antigravity includes cache hits in input and thinking in output.
+  return quote(google.get(model), input - read, read, output);
+}
 function counter() {
   return {
     total: 0,
@@ -89,4 +103,4 @@ function add(dest, v) {
   dest.agents += v.agents ?? 0;
   if (v.partial) dest.partial = true;
 }
-module.exports = { codexRate, claudeRate, counter, add, count };
+module.exports = { codexRate, claudeRate, geminiRate, counter, add, count };

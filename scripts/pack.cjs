@@ -9,6 +9,8 @@ const plugin = 'com.dawidniedzwiedz.ai-monitor.sdPlugin';
 const manifest = require('../' + plugin + '/manifest.json');
 if (manifest.Version !== version + '.0')
   throw new Error('Manifest and package versions must match.');
+const notice = require('./pricing-review.cjs').reviewNotice();
+if (notice) console.warn((process.env.GITHUB_ACTIONS === 'true' ? '::warning::' : '') + notice);
 const cliDir = path.resolve('node_modules', '@elgato', 'cli');
 const bin = require(path.join(cliDir, 'package.json')).bin;
 const entry = typeof bin === 'string' ? bin : bin.streamdeck;

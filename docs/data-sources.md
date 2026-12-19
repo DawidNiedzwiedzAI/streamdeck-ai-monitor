@@ -28,7 +28,7 @@ The plugin registers with Stream Deck on its loopback WebSocket. SVG frames are 
 
 The provider programs manage authentication and may communicate with their respective services. The plugin does not open credential files, ask for a new API key, install hooks, send prompts to a model or write its own transcript log. Gemini tasks, Claude tasks and Codex token counts can require parsing events containing sensitive text. Processing stays on this computer. The worker keeps offsets, file metadata, task state, identifiers and numeric counters in memory. It sends the renderer only the model, effort, timestamps, status and optional numeric summary with a completeness flag.
 
-Token aggregation runs only for providers with a visible token key. See [token accounting](token-cost.md) for the calculation and display states. The token keys do not require a separate request to the provider.
+Token aggregation runs only for providers with a visible token key. See [token accounting](token-cost.md) for the calculation and display states. The token keys use a local rate table. They require no separate provider request. If just the price is missing, check the exact model ID against the supported rates. A free plan does not prevent an estimate.
 
 Usage and task keys have separate data paths. To avoid that provider’s local task reader, skip automatic scanning and assign only its three allowance keys. The task keys cannot show work from a different machine unless it appears in the expected local data. The signed-in provider account and local session history may differ on a shared machine.
 

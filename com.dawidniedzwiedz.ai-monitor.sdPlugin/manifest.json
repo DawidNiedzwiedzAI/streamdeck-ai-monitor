@@ -2,9 +2,9 @@
   "Name": "AI Monitor",
   "UUID": "com.dawidniedzwiedz.ai-monitor",
   "Author": "Dawid Niedzwiedz",
-  "Description": "Detect Codex, Claude Code and Gemini in Antigravity CLI. Monitor available limits, tasks and tokens on Windows and macOS.",
+  "Description": "Detect Codex, Claude Code and Gemini in Antigravity CLI. Monitor available limits, tasks, tokens and estimated API costs on Windows and macOS.",
   "URL": "https://github.com/DawidNiedzwiedzAI/streamdeck-ai-monitor",
-  "Version": "1.7.0.0",
+  "Version": "1.8.0.0",
   "SDKVersion": 2,
   "Software": {
     "MinimumVersion": "7.1"
@@ -600,9 +600,9 @@
     },
     {
       "UUID": "com.dawidniedzwiedz.ai-monitor.gtokens",
-      "Name": "Gemini · Tokens",
+      "Name": "Gemini · Tokens & cost",
       "Icon": "art/tokens",
-      "Tooltip": "Inspect input, output, cache hits, total tokens and observed main calls.",
+      "Tooltip": "Show input, output and cache hits, then exact tokens and main calls. USD is an API estimate.",
       "Controllers": ["Keypad"],
       "UserTitleEnabled": false,
       "SupportedInMultiActions": false,

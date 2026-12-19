@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 · 2026-12-19
+
+- The green **Gemini · Tokens & cost** key shows a standard USD API estimate for Helium, Hydrogen, Neon and Carbon. Press it to see the breakdown, exact total and call count. Existing 1.7.0 keys and profiles work without a rescan.
+- Calculate each main transcript step at its own rate, discount reported cache hits and count thinking once. Unknown prices leave the token total visible with **USD —**. The estimate is independent of the free plan and weekly quota.
+- Reviewed OpenAI and Anthropic prices, documented [accounting assumptions and review dates](docs/token-cost.md#release-pricing-review), and added a build reminder for future reviews.
+
 ## 1.7.0 · 2026-12-19
 
 - Added seven green keys for [Gemini in Google Antigravity CLI](README.md#gemini-in-antigravity-cli). Check the weekly quota, usage and reset independently of the model, thinking level, approximate duration and token count. The token key shows main transcript calls without a dollar estimate.

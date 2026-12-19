@@ -46,6 +46,12 @@ Register an independent adapter in `providers.js` with an explicit ID, session r
 
 ## Maintainer release checklist
 
+Before publishing, check [pricing review notes](docs/token-cost.md#release-pricing-review). Review the three providers at the first release after 30 days, when announced changes take effect, or when adding models or changing the calculation. `npm run pack` prints a non-blocking reminder locally and in GitHub Actions for the date-based checks. It does not retrieve or change rates.
+
+- Compare standard USD rates, cache reads and writes, thinking tokens, model IDs and context thresholds with the official sources. Check the adapters against those assumptions. Preserve token totals without guessing a rate when a model is unknown.
+- Record the date, sources, result and next announced change in `docs/token-cost.md`. Update `pricing.js` and its review date, then set `lastReview` and the next `pendingChange` in `scripts/pricing-review.cjs` (`null` if none). Only advance dates after verifying the sources.
+- Test changed rates, both sides of thresholds, unknown models and cache splits with synthetic data. Refresh previews and the changelog when the displayed result changes.
+
 1. Set `package.json` to `X.Y.Z` and the manifest to `X.Y.Z.0`. Update the lockfile and changelog.
 2. Run the clean build and check the package contents. Verify the SHA-256 hash in `dist/` with `Get-FileHash *.streamDeckPlugin, *.streamDeckProfile` in PowerShell or `shasum -a 256 -c SHA256SUMS.txt` on macOS.
 3. Review the staged diff and ensure the commit uses the intended author and a privacy-preserving email.

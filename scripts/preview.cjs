@@ -2,6 +2,7 @@ const { Resvg } = require('@resvg/resvg-js');
 const { GIFEncoder, quantize, applyPalette } = require('gifenc');
 const fs = require('node:fs');
 const { render } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/art');
+const { geminiRate } = require('../com.dawidniedzwiedz.ai-monitor.sdPlugin/pricing');
 const gif = GIFEncoder();
 const start = Date.UTC(2030, 3, 17, 12, 0, 0); // Fictional, reproducible example.
 const usage = { left: 75, reset: start + 372600000, readAt: start };
@@ -47,7 +48,14 @@ const g = {
   state: 'done',
   duration: 67000,
   start: start - 67000,
-  tokens: { total: 58200, input: 55100, output: 3100, read: 12000, calls: 3 },
+  tokens: {
+    ...geminiRate('gemini-helium', {
+      input_tokens: 55100,
+      output_tokens: 3100,
+      cache_read_tokens: 12000,
+    }),
+    calls: 3,
+  },
 };
 const weekly = { left: 82, reset: start + 194400000, readAt: start };
 const w = 1144,

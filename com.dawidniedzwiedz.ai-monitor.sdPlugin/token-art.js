@@ -96,13 +96,7 @@ function renderTokens(kind, task, now, opts = {}) {
         usd = opts.from.usd + (v.usd - opts.from.usd) * progress;
     }
     const total = has ? compact(n) : active ? '•••' : '—';
-    const dollars = has
-      ? provider === 'g'
-        ? v.calls + (v.calls === 1 ? ' CALL' : ' CALLS')
-        : money(usd)
-      : active
-        ? 'WAITING'
-        : 'NO DATA';
+    const dollars = has ? money(usd) : active ? 'WAITING' : 'NO DATA';
     const len = total.length;
     big(total, 84, len >= 6 ? 32 : len === 5 ? 37 : len === 4 ? 43 : 48);
     svg += `<rect x="11" y="92" width="122" height="33" rx="11" fill="${ink}" opacity=".69"/>`;
